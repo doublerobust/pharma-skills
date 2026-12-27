@@ -102,6 +102,47 @@ class ReaderTest(unittest.TestCase):
         self.assertIn(b"Zirconium", (root / "source.md").read_bytes())
         self.assertEqual(json.loads((root / "manifest.json").read_bytes())["ranges"], [])
 
+    def test_tables_stay_whole_or_are_marked(self):
+        def table(rows):
+            body = "".join(f"\\hline IA{n} & trigger {n} events & " + "x" * 80 + " \\\\\n" for n in range(rows))
+            return "\\begin{tabular}{|l|l|l|}\n" + body + "\\end{tabular}\n"
+
+        self.write("questions.txt", "When are the interim analyses?")
+        self.write("protocol.md", "## Interim Analyses\n" + "Interim analysis plan.\n" * 40 + table(20))
+        prompt = (self.run_reader() / "prompt.md").read_text(encoding="utf-8")
+        self.assertIn("IA0 &", prompt)
+        self.assertIn("IA19 &", prompt)
+        self.assertNotIn("table continues", prompt)
+        self.write("protocol.md", "## Interim Analyses\n" + table(40))
+        prompt = (self.run_reader("medium") / "prompt.md").read_text(encoding="utf-8")
+        self.assertIn("IA39 &", prompt)
+        self.assertNotIn("table continues", prompt)
+        self.write("protocol.md", "## Interim Analyses\n" + table(600))
+        prompt = (self.run_reader("long") / "prompt.md").read_text(encoding="utf-8")
+        self.assertIn("table continues to line 605", prompt)
+
+    def test_list_items_are_not_headings_in_marked_documents(self):
+        self.write("questions.txt", "What is the planned power?")
+        self.write("protocol.md", "## Criteria\n19. Concurrent disorder\n\nPlanned power is 90%.\n")
+        root = self.run_reader()
+        self.assertNotIn(b"19. Concurrent", (root / "headings.txt").read_bytes())
+        self.write("protocol.md", "8. Sample Size\nPlanned power is 90%.\n")
+        self.assertIn(b"8. Sample Size", (self.run_reader("plain") / "headings.txt").read_bytes())
+
+    def test_abbreviations_and_plurals(self):
+        self.write("protocol.md", "## Monitoring\nThe IA occurs at 150 events.\n")
+        self.write("sap.mmd", "## Testing\nThe hypothesis concerns survival.\n")
+        self.write("questions.txt", "When is the IA?")
+        self.assertIn(b"150 events", (self.run_reader() / "prompt.md").read_bytes())
+        self.write("questions.txt", "Which hypotheses?")
+        self.assertIn(b"concerns survival", (self.run_reader("plural") / "prompt.md").read_bytes())
+
+    def test_missing_best_match_is_reported(self):
+        self.write("questions.txt", "What is the planned power?\nZirconium?")
+        root = self.run_reader()
+        self.assertIn(b"not included: 2.", (root / "prompt.md").read_bytes())
+        self.assertEqual(json.loads((root / "manifest.json").read_bytes())["questions_missing_best_match"], [2])
+
     def test_rejects_invalid_inputs_and_existing_output(self):
         self.assertFalse(self.run_reader(second="Protocol v2", success=False).exists())
         out = self.run_reader()
