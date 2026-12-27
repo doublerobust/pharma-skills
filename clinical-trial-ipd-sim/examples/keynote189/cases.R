@@ -28,7 +28,7 @@ k189_cases <- function() {
          list("bicr@42"="PR","intolerance@63"=TRUE,"bicr@84"="PR","new_tx@105"=TRUE),
          list("off@63"="AE","bicr@84"="PR","new_tx@105"=TRUE),
          c("pemetrexed@63","bicr@147","crossover@147")),
-    case("NEW_THEN_DEATH","p91 competing interpretation",42,
+    case("NEW_THEN_DEATH","Table 11: new therapy before death",42,
          list("bicr@42"="SD","intolerance@63"=TRUE,"bicr@84"="SD","new_tx@105"=TRUE),
          list("off@63"="AE","new_tx@105"=TRUE,"outcome@140"="DEATH"),"bicr@147",death = 140),
     case("NONPD_OFF","Table 11",42,

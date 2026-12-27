@@ -13,11 +13,9 @@ k189_analysis <- function(v, cutoff) {
   lost <- day_of(v,"outcome","LOST")
   stop_day <- day_of(v,"off","AE")
   next_day <- day_of(v,"new_tx","TRUE")
-  # Printed p91: apply the new-therapy row only in the absence of PD/death.
-  # The exercise stops imaging at new therapy, but retains all-cause deaths.
+  # Keep the full death history for OS. Only k189_pfs limits the PFS window.
   after_new <- !is.na(next_day) && !is.na(death) && death > next_day
   pfs <- k189_pfs(scans, death, next_day, cutoff, stop_day)
-  alternate <- if (after_new) k189_pfs(scans, death, next_day, cutoff, stop_day, "censor") else pfs
   # Confirmed response. This model generates PR, SD, PD and missed scans only.
   pr <- scans$day[scans$status == "PR"]
   confirmed <- length(pr) >= 2 && any(diff(pr) >= 28)
@@ -29,8 +27,7 @@ k189_analysis <- function(v, cutoff) {
   data.frame(subject = v$subject[1], cutoff = cutoff, randomized_arm = v$value[v$rule=="arm"],
     itt = 1L, asat = as.integer(any(v$rule=="study_drug")),
     pfs_day = pfs$day[1], pfs_event = pfs$event[1], pfs_reason = pfs$reason[1],
-    death_after_new_tx = after_new, alternative_day = alternate$day[1],
-    alternative_event = alternate$event[1],
+    death_after_new_tx = after_new,
     s1_day = pfs$day[2], s1_event = pfs$event[2], s1_reason = pfs$reason[2],
     s2_day = pfs$day[3], s2_event = pfs$event[3], s2_reason = pfs$reason[3],
     os_day = min(cutoff,death,lost,na.rm=TRUE), os_event = as.integer(!is.na(death)),

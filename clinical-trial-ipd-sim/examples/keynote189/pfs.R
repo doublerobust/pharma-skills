@@ -4,12 +4,9 @@
 # * An adequate scan resets gaps. NE counts as missed. No adequate follow-up
 #   falls back to day zero. Missing baseline does not erase observed deaths.
 # * Within a day PD wins. A scan on a therapy start day precedes dosing.
-# * New therapy stops first-course imaging (pp 64,75). By default a later death
-#   still counts under p91. The alternative censors at the pre-therapy scan.
-#   It is a programming check, separate from the two protocol sensitivities.
-k189_pfs <- function(scans, death, next_tx, cutoff, discontinuation = NA_real_,
-                     post_tx_death = c("event","censor")) {
-  post_tx_death <- match.arg(post_tx_death)
+# Trial-specific clarification of Table 11: new anticancer therapy ends the
+# first-course PFS window. Only deaths within that window can count for PFS.
+k189_pfs <- function(scans, death, next_tx, cutoff, discontinuation = NA_real_) {
   valid_statuses <- c(
     "BASELINE", "CR", "PR", "SD", "PD", "NE", "MISSED", "MISSING_BASELINE"
   )
@@ -87,11 +84,13 @@ k189_pfs <- function(scans, death, next_tx, cutoff, discontinuation = NA_real_,
   }
   cutoff_num <- as.numeric(cutoff)
 
-  # --- Apply inclusive data cutoff -------------------------------------------
-  keep <- scans$day <= cutoff_num & (is.na(next_tx_num) | scans$day <= next_tx_num)
+  # Apply the same observation window to scans and deaths. A same-day event
+  # still takes priority over new therapy under the existing tie convention.
+  pfs_end <- min(cutoff_num, next_tx_num, na.rm = TRUE)
+  keep <- scans$day <= pfs_end
   obs_days <- as.numeric(scans$day[keep])
   obs_status <- status_vec[keep]
-  obs_death <- if (!is.na(death_num) && death_num <= cutoff_num) death_num else NA_real_
+  obs_death <- if (!is.na(death_num) && death_num <= pfs_end) death_num else NA_real_
   obs_next_tx <- if (!is.na(next_tx_num) && next_tx_num <= cutoff_num) next_tx_num else NA_real_
   obs_discon <- if (!is.na(discon_num) && discon_num <= cutoff_num) discon_num else NA_real_
 
@@ -156,11 +155,7 @@ k189_pfs <- function(scans, death, next_tx, cutoff, discontinuation = NA_real_,
   }
 
   # --- Evaluate Table 11 rules across the 3 analyses -------------------------
-  # Does new anticancer treatment occur strictly before any PD or death?
-  next_tx_before_event <- !is.na(obs_next_tx) &&
-    (is.na(first_pd_or_death) || (post_tx_death == "censor" && obs_next_tx < first_pd_or_death))
-
-  if (next_tx_before_event) {
+  if (!is.na(obs_next_tx) && is.na(first_pd_or_death)) {
     # Table 11, Row 2: No PD and no death prior to new anticancer treatment
     censor_info <- last_adequate_assessment(obs_next_tx)
     censor_reason <- switch(

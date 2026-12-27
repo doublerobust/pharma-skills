@@ -25,6 +25,18 @@ for (tab in c("dosing","scans","baseline","safety","followup")) {
 }
 v <- read("scenarios/nodes.csv")
 e <- read("scenarios/edges.csv")
+# Compare the same subject at each event boundary, including the later OS death.
+case <- project_events(v[v$subject=="NEW_THEN_DEATH",])
+at_day <- function(day) k189_cut(case, day)$answers
+before <- at_day(104)
+start <- at_day(105)
+death <- at_day(140)
+pfs_cols <- grep("^(pfs|s1|s2)_",names(start))
+stopifnot(before$s2_day == 63, start$s2_day == 105, start$s2_event == 1,
+          start$pfs_day == 84, start$pfs_event == 0, start$s1_day == 84, start$s1_event == 0,
+          identical(start[pfs_cols],death[pfs_cols]),
+          !start$death_after_new_tx, death$death_after_new_tx,
+          start$os_event == 0, death$os_event == 1, death$os_day == 140)
 stopifnot(any(e$parent=="GAP_DEATH/exit_day@0" & e$child=="GAP_DEATH/outcome@168"),
           !any(v$subject=="GAP_DEATH" & v$day>=168 & v$rule!="outcome"))
 # Reject a real dose error even when node order is unchanged.

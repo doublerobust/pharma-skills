@@ -81,17 +81,20 @@ Crossover screening criteria are bundled. Commercial pemetrexed continuation,
 specific brain metastasis and radiation timing paths, DMC actions, and global
 unblinding by amendment date remain open.
 
-### A review decision that changes PFS
+### When new anticancer therapy precedes death
 
-If another therapy begins before a subsequent death, the simulation stops
-first-course imaging at the new therapy. The default still counts the death
-because p91 describes all deaths as events and restricts the new-therapy
-censoring row to subjects without PD or death. Check this against the applicable
-supplemental SAP. The QC files flag these records and give a separate
-`alternative_day` and `alternative_event` using censoring at the last adequate
-assessment before the new therapy. These fields are an extra programming check.
-For `NEW_THEN_DEATH` compare day 140 with day 84. No same-day treatment and
-scan ties occur in that case. [pfs.R](pfs.R) documents other tie conventions.
+Trial expert review clarified the ordering of Table 11 on printed p91.
+Evaluate whether progression or death occurred by the start of new anticancer
+therapy. If neither occurred, censor primary PFS and sensitivity 1 at the last
+adequate assessment before the new therapy. Sensitivity 2 counts the therapy
+start as an event. A subsequent death remains an OS event and cannot reopen PFS.
+The QC flag `death_after_new_tx` identifies this sequence. See [pfs.R](pfs.R)
+for the separate working convention for same-day ties.
+
+In `NEW_THEN_DEATH`, the patient stops study treatment on day 63, has a stable
+scan on day 84, starts new therapy on day 105 and dies on day 140. The day-105
+and day-140 cuts both give primary and sensitivity 1 censoring at 84 and a
+sensitivity 2 event at 105. Only the later cut records the OS death at 140.
 
 See [cases.R](cases.R) for interventions and [validate.R](validate.R) for
 independent expected days, censoring and dosing checks. [reference.R](reference.R)

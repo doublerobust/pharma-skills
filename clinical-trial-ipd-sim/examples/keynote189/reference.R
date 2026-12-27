@@ -11,8 +11,9 @@ check_table11 <- function(events, answers) {
     off <- first(v$rule=="off" & v$value=="AE")
     fail <- min(pd, death)
     adequate <- v$rule=="bicr" & v$value %in% c("SD","PR","CR")
-    last <- max(c(0,t[adequate & t<min(fail,new)]))
-    if (is.finite(fail)) {
+    last <- max(c(0,t[adequate & t<=min(fail,new)]))
+    # Independently order the competing dates in the complete observed history.
+    if (is.finite(fail) && fail <= new) {
       gaps <- sum(v$rule=="bicr" & v$value=="MISSED" & t>last & t<fail)
       return(c(fail,1, if (gaps >= 2) c(last,0) else c(fail,1),fail,1))
     }

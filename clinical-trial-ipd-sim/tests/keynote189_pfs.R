@@ -268,20 +268,23 @@ assert_pfs(
   label = "Row1_cutoff_between_discontinuation_and_next_tx"
 )
 
-# First-course imaging ends at next therapy. Keep the later death per p91.
-assert_pfs(
-  k189_pfs(mk_scans(c(0,42,84),c("BASELINE","SD","PD")),200,60,250,50),
-  exp_day = rep(200,3), exp_event = rep(1L,3), exp_reason = rep("death",3),
-  label = "death_after_new_therapy"
-)
-# Extra sensitivity where new therapy takes precedence.
+# NEW_THEN_DEATH: the therapy date fixes all three analyses. A later death
+# must leave them unchanged even on the cut where that death first appears.
+for (cut in c(105, 139, 140, 250)) {
+  assert_pfs(
+    k189_pfs(mk_scans(c(0,42,84),c("BASELINE","SD","SD")),140,105,cut,63),
+    exp_day = c(84,84,105), exp_event = c(0L,0L,1L),
+    exp_reason = c("censored_new_anticancer_tx","censored_new_anticancer_tx","new_anticancer_tx"),
+    label = paste0("death_after_new_therapy_cut_",cut)
+  )
+}
+# Both a post-therapy scan showing PD and a post-therapy death are excluded.
 res <- k189_pfs(
   scans = mk_scans(c(0, 42, 84, 147), c("BASELINE", "SD", "PD", "MISSED")),
   death = 200,
   next_tx = 60,
   cutoff = 250,
-  discontinuation = 50,
-  post_tx_death = "censor"
+  discontinuation = 50
 )
 assert_pfs(
   res,

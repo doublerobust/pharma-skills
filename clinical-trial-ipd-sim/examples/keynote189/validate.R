@@ -64,15 +64,15 @@ verify_cases <- function(a) {
   check(all(a$itt==1) && a["UNTREATED","asat"]==0 && sum(a$asat==0)==1,"ITT versus ASaT")
   # primary day/event, sensitivity 1 day/event, sensitivity 2 day/event
   expected <- list(GAP_PD = c(210,1,42,0,210,1), GAP_DEATH = c(168,1,42,0,168,1),
-    NEW_THEN_DEATH = c(140,1,140,1,140,1),
+    NEW_THEN_DEATH = c(84,0,84,0,105,1),
     ONE_MISS = c(147,1,147,1,147,1), NONPD_NEW = c(84,0,84,0,105,1),
     NONPD_OFF = c(84,0,84,0,63,1), CROSS = c(42,1,42,1,42,1), LONG = c(840,0,840,0,840,0))
   for (id in names(expected)) {
     actual <- unlist(a[id,c("pfs_day","pfs_event","s1_day","s1_event","s2_day","s2_event")])
     check(all(actual == expected[[id]]),paste(id,"Table 11",paste(actual,collapse=" ")))
   }
-  check(a["NEW_THEN_DEATH","alternative_day"]==84 && a["NEW_THEN_DEATH","alternative_event"]==0,
-        "Alternative censor-at-new-therapy interpretation")
+  check(a["NEW_THEN_DEATH","death_after_new_tx"] && a["NEW_THEN_DEATH","os_day"]==140 &&
+        a["NEW_THEN_DEATH","os_event"]==1, "Post-therapy death retained for OS")
   check(a["NONPD_NEW","response"]==1 && a["NONPD_NEW","dor_days"]==42 &&
         a["PR_UNCONFIRMED","response"]==0, "Response confirmation")
   check(a["GAP_DEATH","os_day"]==168 && a["GAP_DEATH","os_event"]==1 &&
