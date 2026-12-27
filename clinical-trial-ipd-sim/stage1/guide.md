@@ -6,8 +6,10 @@ Use [TRACE-01](../examples/prospective/protocol.md) as a compact worked example.
 Keep study documents and outputs in a dedicated workspace. Copy
 [run.R](../examples/prospective/run.R), [model.R](../examples/prospective/model.R),
 [validate.R](../examples/prospective/validate.R), [project.R](../examples/prospective/project.R),
-[study.json](../examples/prospective/study.json)
-and [scenarios.json](../examples/prospective/scenarios.json). Copy or remove
+[study.json](../examples/prospective/study.json),
+[scenarios.json](../examples/prospective/scenarios.json),
+[review.json](../examples/prospective/review.json) and
+[review.R](../examples/prospective/review.R). Copy or remove
 the optional historical adapter and its CLI argument together. Set
 `STAGE1_SKILL_ROOT` to this skill's absolute directory when running a copied
 study outside the skill. Replace its provisional tables and cut days as well as
@@ -17,7 +19,8 @@ the simulation logic. Read the runner before invoking it on a new study.
    visit types. Use integer study days from zero. If events share a day, group
    them in one visit and order their rules. Include the calendar origin in the
    study notes. Name each clinical concept independently of field names.
-2. Write a parameter register with units, population, evidence class, exact source
+2. [Review ambiguous rules](review.md) before choosing defaults. Write a
+   parameter register with units, population, evidence class, exact source
    and rationale. Preserve uncertainty and unresolved decisions. Defaults from a
    different study require justification. Treat sample-size assumptions as hypotheses.
 3. Implement the dependency template as an ordered named list of `rule()` calls.
@@ -88,3 +91,12 @@ source. Keep both. Join edges by parent or child to `nodes.csv` on node ID.
 The `origin` field identifies interventions. Programmer-facing
 `provisional_events.csv` intentionally omits latent values and answers.
 A passing manifest covers the declared checks only.
+
+The runner also writes `ambiguity_review.md` for the statistician and
+`ambiguity_review.json` for reuse. Keep both in the reviewer bundle.
+`manifest.json` reports `ambiguity_review.status` separately from validation.
+`needs_review` includes provisional choices and open gaps. `resolved_in_scope`
+applies only to listed decisions. An explicit empty register yields
+`none_identified`. Older runners omitting the register yield `not_performed`.
+The checks enforce the recorded examples and decision metadata. The study
+team assesses completeness and decides the intended interpretation.

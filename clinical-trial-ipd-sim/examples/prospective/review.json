@@ -1,0 +1,23 @@
+{
+  "study": "TRACE-01",
+  "protocol_version": "1.0",
+  "scope": "Safety reporting for the low-count episode at day 28. The SAP is pending.",
+  "items": [
+    {
+      "id": "SAFETY_ONGOING",
+      "source": "Fictional protocol P2 and P3",
+      "issue": "P2 defines documented recovery. P3 leaves the handling of an ongoing episode in safety tables open.",
+      "impact": "The number of participants contributing to the episode duration summary changes. The recorded end date stays missing.",
+      "owner": "Study statistician",
+      "question": "Should the duration summary include time observed through cutoff for ongoing episodes, or include only completed episodes?",
+      "status": "open",
+      "scenario": "STOP",
+      "day": 28,
+      "history": "The episode starts on day 15. Dosing stops on day 21 without documented recovery.",
+      "options": {
+        "observed": {"rule": "Summarize elapsed time observed so far, flagged as ongoing.", "result": "13 days observed, ongoing"},
+        "completed": {"rule": "Restrict the duration summary to resolved episodes.", "result": "Excluded from duration summary"}
+      }
+    }
+  ]
+}

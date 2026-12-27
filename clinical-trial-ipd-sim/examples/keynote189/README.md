@@ -91,6 +91,12 @@ start as an event. A subsequent death remains an OS event and cannot reopen PFS.
 The QC flag `death_after_new_tx` identifies this sequence. See [pfs.R](pfs.R)
 for the separate working convention for same-day ties.
 
+The reviewer bundle includes `ambiguity_review.md` and the machine-readable
+[register](review.json). [Review calculations](review.R) compare both readings
+against the same case. Same-day therapy and death, and the treatment of
+non-evaluable scans, remain provisional. These two isolated inputs exercise
+the derivation only. They add no patients to either cohort.
+
 In `NEW_THEN_DEATH`, the patient stops study treatment on day 63, has a stable
 scan on day 84, starts new therapy on day 105 and dies on day 140. The day-105
 and day-140 cuts both give primary and sensitivity 1 censoring at 84 and a

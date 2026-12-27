@@ -40,14 +40,14 @@ simulate_cohort <- function(study, rules, subjects, seed) {
 }
 
 # Project only observable records. Stable event IDs survive remapping and successive cuts.
+observable_kinds <- c("observation","exposure","episode_start","episode_end","decision")
 project_events <- function(nodes, day = Inf) {
-  nodes[as.numeric(nodes$day) <= day & nodes$kind %in%
-          c("observation","exposure","episode_start","episode_end","decision"),
+  nodes[as.numeric(nodes$day) <= day & nodes$kind %in% observable_kinds,
         c("subject","node","day","rule","value","unit")]
 }
 
 write_bundle <- function(study, rules, cases, seed, out, validate, evidence = NULL, export = NULL,
-                         roster = NULL) {
+                         roster = NULL, review = NULL, review_checks = list()) {
   check_rules(rules)
   check(whole(seed) && whole(study$n) && study$n > 0 && whole(study$end_day),
         "Invalid seed, N or end day")
@@ -57,6 +57,8 @@ write_bundle <- function(study, rules, cases, seed, out, validate, evidence = NU
   ids <- vapply(c(roster, cases), function(s) s$id, character(1))
   check(valid_id(ids) && !anyDuplicated(ids), "Overlapping or invalid subject IDs")
   check(length(cases) > 0, "Declare at least one coverage scenario")
+  check(!is.null(review) || !length(review_checks), "Missing ambiguity register")
+  review_summary <- list(status = "not_performed")
   dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
   stage <- tempfile(pattern = ".building-", tmpdir = dirname(out))
   check(dir.create(stage), "Cannot create output folder")
@@ -91,13 +93,18 @@ write_bundle <- function(study, rules, cases, seed, out, validate, evidence = NU
     events <- project_events(n)
     save_table(events, file.path(folder,"provisional_events.csv"))
     if (!is.null(export)) export(events, folder, study)
+    if (name == "scenarios" && !is.null(review)) {
+      review_summary <- write_review(review, review_checks, study, rules, events, stage)
+    }
     counts[[name]] <- list(subjects = length(unique(n$subject)), nodes = nrow(n), edges = nrow(e))
   }
   write_spec(list(stage = 1L, synthetic = TRUE, study = study$id,
                   protocol_version = study$protocol_version, model_version = study$model_version,
                   seed = seed, r_version = R.version.string, cohorts = counts,
-                  scenario_assertions = nrow(coverage), validation = "PASS"),
+                  scenario_assertions = nrow(coverage), validation = "PASS",
+                  ambiguity_review = review_summary),
              file.path(stage,"manifest.json"))
   check(file.rename(stage,out), "Cannot publish output folder")
+  message("Ambiguity review: ", review_summary$status)
   invisible(counts)
 }

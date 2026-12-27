@@ -5,7 +5,7 @@ k189_design <- function(n = 570L) {
   horizon <- 840L
   scans <- c(42,84,seq(147,336,63),seq(420,horizon,84))
   list(id = "KEYNOTE189_SYNTHETIC", protocol_version = "189-12_2022-05-31",
-    model_version = "prospective-1.1", n = n, end_day = horizon,
+    model_version = "prospective-1.2", n = n, end_day = horizon,
     source = "https://cdn.clinicaltrials.gov/large-docs/80/NCT02578680/Prot_SAP_001.pdf",
     sha256 = "909d07cdb5631ac51002e618219a918c77671a8978169ebd351d04652c5cc74c",
     visits = lapply(sort(c(10,seq(0,horizon,21))),function(d)
@@ -16,12 +16,11 @@ k189_design <- function(n = 570L) {
       p_response = c(control = .45, experimental = .60),
       missed = .045, early_stop = .012, renal_drop = .035, p_cross = .42),
     evidence = list(
-      clarification = "Table 11, trial expert review: starting new anticancer therapy before PD or death closes first-course PFS follow-up. A later death still counts for OS.",
+      clarification = "See PFS_NEW_THEN_DEATH in ambiguity_review.json for the trial expert clarification of Table 11.",
       fixed = "pp15-16,43 allocation, induction, maintenance. pp63-64 imaging. pp34-35,40-41 chemotherapy. p77 crossover. pp89-93 endpoints.",
       planning = "p98 planned accrual and control medians, HR, response proportions and OS dropout. No actual outcomes targeted.",
       hypothetical = "See README.md for case mix, observation, toxicity, discontinuation, transition and follow-up assumptions."),
-    open_questions = c("Adjudicate same-day ties and non-evaluable scans against the supplemental SAP.",
-      "No dated global unblinding switch, retreatment, full irRECIST or operational data collection."))
+    limitations = "No dated global unblinding switch, retreatment, full irRECIST or operational data collection.")
 }
 
 # Generate strata first. Use proportional integer rounding then permute within strata.

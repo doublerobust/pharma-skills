@@ -2,8 +2,8 @@
 # Run from repository root with Rscript clinical-trial-ipd-sim/tests/stage1.R
 root <- "clinical-trial-ipd-sim"
 ex <- file.path(root,"examples","prospective")
-for (f in c("R/rng.R","stage1/engine.R","stage1/bundle.R")) source(file.path(root,f))
-for (f in c("model.R","validate.R","history.R","project.R")) source(file.path(ex,f))
+for (f in c("R/rng.R","stage1/engine.R","stage1/bundle.R","stage1/review.R")) source(file.path(root,f))
+for (f in c("model.R","validate.R","history.R","project.R","review.R")) source(file.path(ex,f))
 study <- read_spec(file.path(ex,"study.json"))
 rules <- anc_rules()
 cases <- read_spec(file.path(ex,"scenarios.json"))
@@ -60,6 +60,63 @@ stopifnot(all(day15$ongoing == "TRUE"), all(day15$end_day == ""),
                read_case("day15/exposure.csv")$day == "18"))
 observed <- read_case("provisional_events.csv")
 stopifnot(!any(observed$rule %in% c("low","received")))
+
+# The same inputs can support two reviewer calculations without committing
+# to either, or changing data seen by the programmer.
+register <- read_spec(file.path(ex,"review.json"))
+review_run <- function(path, spec, checks = anc_review()) {
+  write_bundle(study,rules,cases,2027,path,validate_anc,export = export_anc,
+               review = spec, review_checks = checks)
+}
+reviewed <- tempfile()
+review_run(reviewed, register)
+meta <- read_spec(file.path(reviewed,"manifest.json"))
+stopifnot(read_spec(file.path(out,"manifest.json"))$ambiguity_review$status == "not_performed",
+          meta$validation == "PASS", meta$ambiguity_review$status == "needs_review",
+          meta$ambiguity_review$open == 1, meta$ambiguity_review$tested == 1,
+          identical(register, read_spec(file.path(reviewed,"ambiguity_review.json"))),
+          file.exists(file.path(reviewed,"ambiguity_review.md")),
+          identical(observed,read_table(file.path(reviewed,"scenarios/provisional_events.csv"))),
+          identical(day28,read_table(file.path(reviewed,"scenarios/day28/episodes.csv"))),
+          !any(grepl("review",list.files(file.path(reviewed,"scenarios"),recursive = TRUE))))
+bad <- register
+bad$items[[1]]$options$observed$result <- "14 days observed, ongoing"
+rejected <- tempfile()
+fail(review_run(rejected,bad), "differs from expected")
+stopifnot(!file.exists(rejected))
+
+check_review <- function(spec, checks = anc_review()) {
+  path <- tempfile()
+  dir.create(path)
+  write_review(spec,checks,study,rules,observed,path)
+}
+bad <- register
+bad$protocol_version <- "superseded"
+fail(check_review(bad), "version mismatch")
+bad <- register
+bad$study <- "DIFFERENT_STUDY"
+fail(check_review(bad), "study or protocol version mismatch")
+bad <- register
+bad$items <- rep(bad$items,2)
+fail(check_review(bad), "duplicate review")
+bad <- register
+bad$items[[1]]$scenario <- "P00001"
+fail(check_review(bad), "unknown or empty scenario")
+bad <- register
+bad$items[[1]]$selected <- "observed"
+fail(check_review(bad), "open question")
+bad <- register
+bad$items[[1]]$options$completed$result <- bad$items[[1]]$options$observed$result
+fail(check_review(bad), "does not distinguish")
+fail(check_review(register,list()), "one check")
+gap <- register
+gap$items[[1]][c("options","scenario","history","day")] <- NULL
+gap$items[[1]]$gap <- "The reporting shell is unavailable."
+stopifnot(check_review(gap,list())$open == 1, check_review(gap,list())$tested == 0)
+gap$items <- list()
+stopifnot(check_review(gap,list())$status == "none_identified")
+cat("PASS open questions, coverage gaps, protocol versions and reviewer separation\n")
+
 row <- e[1,]
 fail(validate_anc(n, e[-1,], study), "Missing lab-to-state link")
 fail(validate_anc(n, e[e$relation != "schedule",], study), "Missing recheck trigger")

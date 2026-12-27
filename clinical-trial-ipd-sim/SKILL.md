@@ -1,6 +1,6 @@
 ---
 name: clinical-trial-ipd-sim
-description: Simulate longitudinal synthetic clinical trial IPD from a protocol for early statistical programming before eCRFs, SAP or observed outcomes exist. Generate traceable patient event graphs and targeted test cases, optionally informed by authorized historical trials. Also supports retrospective reconstruction from posted results. Use for clinical patient journeys, not trial power or operating-characteristic simulations.
+description: Simulate longitudinal synthetic clinical trial IPD from a protocol for early statistical programming before eCRFs, SAP or observed outcomes exist. Review protocol ambiguities with synthetic cases and compare alternative derivations. Generate patient event graphs and targeted tests, optionally informed by authorized historical trials. Also supports retrospective reconstruction from posted results. Excludes trial power and operating-characteristic simulations.
 ---
 
 # Stage 1 · Protocol to synthetic patient histories
@@ -18,6 +18,10 @@ examples and validation. Do not run it as a prerequisite.
    sections and conflicting or missing information. Without an actual protocol,
    offer a clearly fictional demonstration or request the missing study details.
    Never require posted results, completed forms, a registry entry or a final SAP.
+   Start the [ambiguity review](stage1/review.md) before coding. Compare clauses
+   that can apply together and look for cases no clause covers. For a review-only
+   request, return the prioritized questions, source evidence and discriminating
+   examples without building a full cohort.
 2. Build a study folder outside the skill using the
    [implementation guide](stage1/guide.md) and [worked study](examples/prospective/protocol.md).
    The agent reads the protocol and writes the study-specific R rules. Replace
@@ -33,6 +37,9 @@ examples and validation. Do not run it as a prerequisite.
    upstream states only. Derive downstream consequences using the same rules.
    Include boundaries, competing outcomes, missing assessments and negative
    expectations where applicable. Treat impossible scenarios as conflicts.
+   For disputed analysis rules, replay the same observable history under each
+   reading. Keep open questions and provisional choices visible even when tests
+   pass. Turn each clarification into a regression case specific to that study.
 5. Run the study, reconstruct key decisions from exported records, inspect
    patient paths and verify coverage. Preserve the source, seed and versioned
    bundle. Report gaps, missing sources, failed checks and what was simulated
@@ -43,7 +50,8 @@ examples and validation. Do not run it as a prerequisite.
 
 Deliver the study specification, R rules, scenario and assumption registers,
 study graph, separate patient nodes and typed edges, provisional event tables,
-coverage and manifest. Keep latent states and test expectations separate from
+coverage and manifest. Give the statistician the ambiguity register and case
+comparisons. Keep these, latent states and test expectations separate from
 programmer-facing records. The output is a development fixture. Final eCRF
 mapping, vendor formatting, SDTM, ADaM and reporting belong downstream.
 A form change alone should leave these clinical histories untouched.

@@ -1,0 +1,62 @@
+{
+  "study": "KEYNOTE189_SYNTHETIC",
+  "protocol_version": "189-12_2022-05-31",
+  "scope": "Selected first-course PFS decisions in protocol 189-12. Other endpoints and the supplemental SAP are outside this review.",
+  "items": [
+    {
+      "id": "PFS_NEW_THEN_DEATH",
+      "source": "Section 8.6.1.1 and Table 11, printed p91, rows 2 and 3",
+      "issue": "The text treats death as confirmed progression. The table also specifies censoring when a patient starts new anticancer therapy without prior progression or death.",
+      "impact": "Primary PFS date and event indicator. The death still counts for OS.",
+      "owner": "Study statistician",
+      "question": "Does a later death supersede earlier censoring for new therapy?",
+      "status": "resolved",
+      "selected": "therapy_first",
+      "basis": "Confirmation and precedence are separate. Earlier new therapy closes the primary PFS window for this sequence.",
+      "decision_source": "Trial expert clarification for the KEYNOTE-189 exercise, 27 Dec 2026. Applies to strictly earlier therapy only.",
+      "scenario": "NEW_THEN_DEATH",
+      "day": 140,
+      "history": "Stable disease on day 84, new anticancer therapy on day 105 and death on day 140. No prior progression.",
+      "options": {
+        "therapy_first": {"rule": "Censor at the last adequate scan before new therapy.", "result": "Censored on day 84"},
+        "death_overrides": {"rule": "Count the later death regardless of therapy.", "result": "Event on day 140"}
+      }
+    },
+    {
+      "id": "PFS_DATE_TIE",
+      "source": "Section 8.6.1.1 and Table 11, printed p91, rows 2 and 3",
+      "issue": "Dates alone may leave the ordering of new therapy and death unknown. The clarification for strictly earlier therapy does not settle ties.",
+      "impact": "Primary PFS date and event indicator. Seek time of administration and time of death if available.",
+      "owner": "Study statistician with data management",
+      "question": "When new therapy and death share a date and times are unavailable, which takes priority for primary PFS?",
+      "status": "provisional",
+      "selected": "event_first",
+      "basis": "The development program includes events through the therapy date. Confirm the tie convention against the supplemental SAP.",
+      "fixture": {"scan0@0":"BASELINE", "bicr@42":"SD", "new_tx@60":"TRUE", "outcome@60":"DEATH"},
+      "day": 60,
+      "history": "Stable disease on day 42. Therapy and death are both dated day 60.",
+      "options": {
+        "event_first": {"rule": "Include death on the therapy date.", "result": "Event on day 60"},
+        "therapy_first": {"rule": "Apply therapy censoring first.", "result": "Censored on day 42"}
+      }
+    },
+    {
+      "id": "PFS_NE",
+      "source": "Section 8.6.1.1 and Table 11, printed p91, rows 3 and 4",
+      "issue": "An assessment may take place but be non-evaluable. The table refers to missed assessments.",
+      "impact": "PFS sensitivity analysis 1 can change from an event to censoring.",
+      "owner": "Study statistician with imaging lead",
+      "question": "Does a non-evaluable scan count toward the consecutive missed assessment threshold?",
+      "status": "provisional",
+      "selected": "inadequate",
+      "basis": "The working program counts both visits as lacking evaluable evidence. Confirm against the supplemental SAP.",
+      "fixture": {"scan0@0":"BASELINE", "bicr@42":"SD", "bicr@84":"NE", "bicr@147":"MISSED", "bicr@210":"PD"},
+      "day": 210,
+      "history": "Stable on day 42, non-evaluable on day 84, missed on day 147 and progression on day 210.",
+      "options": {
+        "inadequate": {"rule": "Count both inadequate assessments.", "result": "Censored on day 42"},
+        "missed_only": {"rule": "Count only the missed visit.", "result": "Event on day 210"}
+      }
+    }
+  ]
+}
