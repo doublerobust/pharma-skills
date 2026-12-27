@@ -47,7 +47,7 @@ project_events <- function(nodes, day = Inf) {
 }
 
 write_bundle <- function(study, rules, cases, seed, out, validate, evidence = NULL, export = NULL,
-                         roster = NULL, review = NULL, review_checks = list()) {
+                         roster = NULL, review = NULL, review_checks = list(), handoff = NULL) {
   check_rules(rules)
   check(whole(seed) && whole(study$n) && study$n > 0 && whole(study$end_day),
         "Invalid seed, N or end day")
@@ -98,7 +98,8 @@ write_bundle <- function(study, rules, cases, seed, out, validate, evidence = NU
     }
     counts[[name]] <- list(subjects = length(unique(n$subject)), nodes = nrow(n), edges = nrow(e))
   }
-  write_spec(list(stage = 1L, synthetic = TRUE, study = study$id,
+  if (!is.null(handoff)) handoff(stage)
+  write_spec(list(stage = 1L, synthetic = TRUE, study = study$id, agent_handoff = !is.null(handoff),
                   protocol_version = study$protocol_version, model_version = study$model_version,
                   seed = seed, r_version = R.version.string, cohorts = counts,
                   scenario_assertions = nrow(coverage), validation = "PASS",

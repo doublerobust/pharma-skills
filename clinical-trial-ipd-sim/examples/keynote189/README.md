@@ -10,21 +10,26 @@ lists were used for fitting.
 
 ## Run and inspect
 
-From the repository root, with R 4 and jsonlite, use a fresh output directory.
+From the repository root, with R 4, jsonlite and openssl, use a fresh output directory.
 
 ```sh
 Rscript clinical-trial-ipd-sim/examples/keynote189/run.R clinical-trial-ipd-sim/outputs/keynote189 189
 Rscript clinical-trial-ipd-sim/tests/keynote189.R
 Rscript clinical-trial-ipd-sim/tests/keynote189_pfs.R
+Rscript clinical-trial-ipd-sim/tests/impact.R
+Rscript clinical-trial-ipd-sim/tests/agents.R
 ```
 
 The last optional argument to the runner changes N for smoke tests, in multiples
 of three. Use the default 570 for the prospective global design. The Japanese
 extension is outside the global cohort (pp135,138).
 
-Only hand the programmer a selected `calendar_*/` folder. It contains five
-provisional long tables. Each row has a subject, node ID, elapsed day from
-randomization, rule, value, unit and calendar day. Day 0 is randomization and
+Give the programmer **one** `agents/programming/<cohort>/calendar_<day>/`
+directory. This has opaque keys, five long tables, a concept dictionary,
+derivation rules and a manifest. The original calendar folders elsewhere in
+the reviewer run contain descriptive case IDs that disclose later events.
+Each programming row has a subject, event ID, elapsed day from
+randomization, concept, value, unit and calendar day. Day 0 is randomization and
 the first planned dose. Day 42 means 42 elapsed days. Do not add one to durations
 when comparing with these checks. The registry and production conventions may differ.
 
@@ -38,6 +43,33 @@ when comparing with these checks. The registry and production conventions may di
 - Keep `qc_calendar_*.csv`, the graph files, and the intervention and coverage
   registers with the reviewer. Synthetic assignments are visible in this exercise.
   These tables have no claim to match a sponsor's raw, SDTM or ADaM structure.
+
+## Exercise the agent interface
+
+Run these commands from `clinical-trial-ipd-sim/`. The first two need no
+cohort. The third builds [ten matched pairs](request.json) in a new directory.
+
+```sh
+Rscript examples/keynote189/agents.R catalog
+Rscript examples/keynote189/agents.R impact PFS_NEW_THEN_DEATH
+Rscript examples/keynote189/agents.R generate examples/keynote189/request.json outputs/paired
+Rscript examples/keynote189/agents.R verify outputs/paired/agents/programming/requested/calendar_84
+Rscript stage1/replay.R outputs/paired/agents/programming/requested/calendar_84
+```
+
+The [analysis registry](analysis.json) encodes the current exercise only.
+Changing the therapy precedence decision reaches the three PFS analyses
+and their dependent outputs. Try `impact PFS_NE` for a more local change or
+`impact SURVIVAL.STATUS` for an input shared with OS and duration of response.
+The graph labels planned figures, model results and report sections. The
+runner computes aggregate event counts only for the representative cohort.
+
+The paired example fixes PR on days 42 and 84, intolerance on day 63 and
+new therapy on day 105. Death moves from day 140 to day 175. The clinical
+inputs agree through day 105. Check the primary censoring **reason** before
+and after therapy as well as the unchanged PFS day. OS and the simplified
+duration of response change with death. Keep these cases separate from
+representative analyses. See the [interface and access rules](../../stage1/handoff.md).
 
 ## What drives the graph
 

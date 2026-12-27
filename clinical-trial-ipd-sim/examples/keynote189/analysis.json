@@ -1,0 +1,60 @@
+{
+  "study": "KEYNOTE189_SYNTHETIC",
+  "protocol_version": "189-12_2022-05-31",
+  "version": "1.0",
+  "scope": "Synthetic global cohort, elapsed days from randomization. ITT, simplified as-treated membership, first-course central PFS, OS and simplified confirmed PR and duration. No PFS2 or post-crossover efficacy.",
+  "decisions": {
+    "DEC.THERAPY": {"id":"PFS_NEW_THEN_DEATH", "selected":"therapy_first"},
+    "DEC.TIE": {"id":"PFS_DATE_TIE", "selected":"event_first"},
+    "DEC.NE": {"id":"PFS_NE", "selected":"inadequate"}
+  },
+  "rules": [
+    {"id":"POP.ITT", "source":"pp89-90", "field":"itt", "expr":["present",["days","RANDOMIZATION.ARM"]]},
+    {"id":"POP.ASAT", "source":"pp89-90, simplified M1", "field":"asat", "expr":["present",["days","EXPOSURE.STUDY"]]},
+    {"id":"DEATH", "source":"p89", "expr":["first",["days","SURVIVAL.STATUS","DEATH"]]},
+    {"id":"OS.DAY", "source":"pp89-92, ascertainment M2", "field":"os_day", "expr":["first","$CUTOFF","$DEATH",["days","SURVIVAL.STATUS","LOST"]]},
+    {"id":"OS.EVENT", "source":"pp89-92", "field":"os_event", "expr":["present","$DEATH"]},
+
+    {"id":"PD", "source":"p91, first course", "expr":["first",["days","TUMOR.BICR","PD"]]},
+    {"id":"FAIL.DAY", "source":"p91", "expr":["first","$PD","$DEATH"]},
+    {"id":"FAIL.TYPE", "source":"Table 11", "expr":["choose",["eq","$PD","$DEATH"],"pd_and_death",["choose",["eq","$FAIL.DAY","$PD"],"pd","death"]]},
+    {"id":"TX.DAY", "source":"Table 11 row 2", "expr":["first",["days","THERAPY.NEW","TRUE"]]},
+    {"id":"STOP.DAY", "source":"Table 11 row 1, simplified M3", "expr":["first",["days","THERAPY.STOP","AE"]]},
+    {"id":"PFS.NEW_TX", "source":"Table 11 row 2", "decision":"DEC.THERAPY", "expr":["both",["present","$TX.DAY"],["either",["eq",["present","$FAIL.DAY"],0],["lt","$TX.DAY","$FAIL.DAY"]]]},
+    {"id":"PFS.TIE", "source":"Table 11, working date convention", "decision":"DEC.TIE", "expr":["both",["eq","$TX.DAY","$DEATH"],["eq","$TX.DAY","$FAIL.DAY"]]},
+    {"id":"PFS.EVENT", "source":"Table 11 rows 2-4", "field":"pfs_event", "expr":["choose","$PFS.TIE",1,["choose","$PFS.NEW_TX",0,["present","$FAIL.DAY"]]]},
+    {"id":"PFS.LAST", "source":"Table 11, day 0 fallback and inclusive assessment ties per M2", "expr":["last_through",["days","TUMOR.BICR","SD","PR"],["first","$TX.DAY","$FAIL.DAY","$CUTOFF"],0]},
+    {"id":"PFS.DAY", "source":"Table 11", "field":"pfs_day", "expr":["choose","$PFS.EVENT","$FAIL.DAY","$PFS.LAST"]},
+    {"id":"PFS.REASON", "source":"Table 11", "field":"pfs_reason", "expr":["choose","$PFS.EVENT","$FAIL.TYPE",["choose","$PFS.NEW_TX",["choose",["eq","$PFS.LAST",0],"censored_new_anticancer_tx_baseline_only","censored_new_anticancer_tx"],["choose",["eq","$PFS.LAST",0],"censored_baseline_only","censored_last_assessment"]]]},
+
+    {"id":"S1.GAP", "source":"Table 11 row 4", "decision":"DEC.NE", "expr":["both","$PFS.EVENT",["ge",["count_between",["days","TUMOR.BICR","NE","MISSED"],"$PFS.LAST","$PFS.DAY"],2]]},
+    {"id":"S1.DAY", "source":"Table 11", "field":"s1_day", "expr":["choose","$S1.GAP","$PFS.LAST","$PFS.DAY"]},
+    {"id":"S1.EVENT", "source":"Table 11", "field":"s1_event", "expr":["choose","$S1.GAP",0,"$PFS.EVENT"]},
+    {"id":"S1.REASON", "source":"Table 11", "field":"s1_reason", "expr":["choose","$S1.GAP",["join","censored_missed_assessments_before_","$FAIL.TYPE"],"$PFS.REASON"]},
+    {"id":"S2.STOP", "source":"Table 11 rows 1-2", "expr":["choose","$PFS.NEW_TX","$TX.DAY","$STOP.DAY"]},
+    {"id":"S2.DAY", "source":"Table 11", "field":"s2_day", "expr":["choose","$PFS.EVENT","$PFS.DAY",["choose",["present","$S2.STOP"],"$S2.STOP","$PFS.LAST"]]},
+    {"id":"S2.EVENT", "source":"Table 11", "field":"s2_event", "expr":["either","$PFS.EVENT",["present","$S2.STOP"]]},
+    {"id":"S2.REASON", "source":"Table 11", "field":"s2_reason", "expr":["choose","$PFS.EVENT","$FAIL.TYPE",["choose","$PFS.NEW_TX","new_anticancer_tx",["choose",["present","$STOP.DAY"],"treatment_discontinuation","$PFS.REASON"]]]},
+
+    {"id":"PR.DAYS", "source":"pp64,89, M2", "expr":["days","TUMOR.BICR","PR"]},
+    {"id":"PR.CONFIRMED", "source":"pp64,89, simplified M2", "field":"response", "expr":["confirmed","$PR.DAYS",28]},
+    {"id":"PR.FIRST", "source":"pp64,89, M2", "field":"first_response", "expr":["choose","$PR.CONFIRMED",["first","$PR.DAYS"],[]]},
+    {"id":"DOR.END", "source":"pp89-93, simplified M2", "expr":["choose",["present","$FAIL.DAY"],"$FAIL.DAY",["last_through",["days","TUMOR.BICR","SD","PR"],"$CUTOFF",0]]},
+    {"id":"DOR.DAYS", "source":"pp89-93, simplified M2", "field":"dor_days", "expr":["minus","$DOR.END","$PR.FIRST"]},
+    {"id":"DOR.EVENT", "source":"pp89-93, simplified M2", "field":"dor_event", "expr":["choose","$PR.CONFIRMED",["present","$FAIL.DAY"],[]]}
+  ],
+  "deliverables": [
+    {"id":"ANALYSIS.PFS", "kind":"analysis", "uses":["POP.ITT","PFS.DAY","PFS.EVENT","PFS.REASON"]},
+    {"id":"ANALYSIS.S1", "kind":"analysis", "uses":["POP.ITT","S1.DAY","S1.EVENT","S1.REASON"]},
+    {"id":"ANALYSIS.S2", "kind":"analysis", "uses":["POP.ITT","S2.DAY","S2.EVENT","S2.REASON"]},
+    {"id":"ANALYSIS.OS", "kind":"analysis", "uses":["POP.ITT","OS.DAY","OS.EVENT"]},
+    {"id":"ANALYSIS.RESPONSE", "kind":"analysis", "uses":["POP.ITT","PR.CONFIRMED","PR.FIRST"]},
+    {"id":"ANALYSIS.DOR", "kind":"analysis", "uses":["ANALYSIS.RESPONSE","DOR.DAYS","DOR.EVENT"]},
+    {"id":"TABLE.PFS", "kind":"table", "uses":["ANALYSIS.PFS","RANDOMIZATION.ARM"]},
+    {"id":"TABLE.OS", "kind":"table", "uses":["ANALYSIS.OS","RANDOMIZATION.ARM"]},
+    {"id":"FIGURE.PFS.KM", "kind":"planned", "uses":["ANALYSIS.PFS","RANDOMIZATION.ARM"]},
+    {"id":"RESULT.PFS.COX", "kind":"planned", "uses":["ANALYSIS.PFS","RANDOMIZATION.ARM","BIOMARKER.PDL1TPS","THERAPY.PLATINUM","HISTORY.SMOKING"]},
+    {"id":"CSR.PFS", "kind":"planned", "uses":["FIGURE.PFS.KM","TABLE.PFS","RESULT.PFS.COX","ANALYSIS.S1","ANALYSIS.S2"]},
+    {"id":"CSR.OS", "kind":"planned", "uses":["TABLE.OS"]}
+  ]
+}

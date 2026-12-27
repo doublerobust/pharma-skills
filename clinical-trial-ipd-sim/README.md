@@ -35,6 +35,9 @@ an open question through a working convention to a different SAP decision.
 For a real public protocol, try the [KEYNOTE-189 exercise](examples/keynote189/README.md).
 It produces a synthetic 570-person cohort and separate test paths with calendar
 cuts, dose records, imaging and review answers. No observed IPD is needed.
+With the R package `openssl` installed, the example also creates
+[role-specific agent inputs](stage1/handoff.md) and supports on-demand paired
+scenarios, executable JSON rules and dependency impact queries.
 
 Read the [study authoring guide](stage1/guide.md) and
 [historical input contract](stage1/history.md) before adapting the example.

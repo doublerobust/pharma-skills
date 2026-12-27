@@ -1,0 +1,165 @@
+{
+  "entry": {
+    "id": "RANDOMIZATION.DAY",
+    "definition": "Calendar day of randomization relative to the start of synthetic recruitment.",
+    "type": "integer"
+  },
+  "age": {
+    "id": "DEMOGRAPHICS.AGE",
+    "definition": "Age at baseline.",
+    "type": "integer"
+  },
+  "sex": {
+    "id": "DEMOGRAPHICS.SEX",
+    "definition": "Sex recorded at baseline.",
+    "type": "code",
+    "codes": ["M", "F"]
+  },
+  "ecog": {
+    "id": "PERFORMANCE.ECOG",
+    "definition": "Eastern Cooperative Oncology Group performance status at baseline.",
+    "type": "integer"
+  },
+  "tps": {
+    "id": "BIOMARKER.PDL1TPS",
+    "definition": "PD-L1 tumour proportion score category at baseline.",
+    "type": "code",
+    "codes": ["LT1", "GE1", "NE"]
+  },
+  "smoke": {
+    "id": "HISTORY.SMOKING",
+    "definition": "Smoking history category at baseline.",
+    "type": "code",
+    "codes": ["NEVER", "EVER"]
+  },
+  "platinum": {
+    "id": "THERAPY.PLATINUM",
+    "definition": "Planned induction platinum agent.",
+    "type": "code",
+    "codes": ["CIS", "CARBO"]
+  },
+  "bsa": {
+    "id": "BODY.SURFACE.AREA",
+    "definition": "Body surface area at baseline.",
+    "type": "number"
+  },
+  "renal": {
+    "id": "RENAL.BASELINE.CLEARANCE",
+    "definition": "Baseline creatinine clearance.",
+    "type": "integer"
+  },
+  "arm": {
+    "id": "RANDOMIZATION.ARM",
+    "definition": "Randomized treatment arm.",
+    "type": "code",
+    "codes": ["control", "experimental"]
+  },
+  "study_drug": {
+    "id": "EXPOSURE.STUDY",
+    "definition": "Study drug administered at a dosing visit.",
+    "type": "code",
+    "codes": ["PEMBRO_200MG", "SALINE"]
+  },
+  "pemetrexed": {
+    "id": "EXPOSURE.PEMETREXED",
+    "definition": "Pemetrexed dose administered at a dosing visit.",
+    "type": "number"
+  },
+  "platinum_mg": {
+    "id": "EXPOSURE.PLATINUM.DOSE",
+    "definition": "Platinum agent dose administered at an induction dosing visit.",
+    "type": "number"
+  },
+  "crossover": {
+    "id": "EXPOSURE.CROSSOVER",
+    "definition": "Crossover treatment dose at the first crossover administration.",
+    "type": "integer"
+  },
+  "cross_dose": {
+    "id": "EXPOSURE.CROSS.DOSE",
+    "definition": "Subsequent crossover dose administered on a later cycle.",
+    "type": "integer"
+  },
+  "scan0": {
+    "id": "TUMOR.BASELINE",
+    "definition": "Baseline tumour assessment marker.",
+    "type": "code",
+    "codes": ["BASELINE"]
+  },
+  "bicr": {
+    "id": "TUMOR.BICR",
+    "definition": "First-course central tumour response at an imaging visit.",
+    "type": "code",
+    "codes": ["SD", "PD", "PR", "MISSED", "NE"],
+    "fixture_only": ["NE"]
+  },
+  "site": {
+    "id": "TUMOR.SITE",
+    "definition": "Site tumour response at an imaging visit, concordant with the central read by default.",
+    "type": "code",
+    "codes": ["SD", "PR", "PD"]
+  },
+  "cross_scan": {
+    "id": "TUMOR.CROSSOVER",
+    "definition": "Tumour response at an imaging visit after crossover, separate from first-course assessment.",
+    "type": "code",
+    "codes": ["SD", "PD"]
+  },
+  "crcl": {
+    "id": "RENAL.CLEARANCE",
+    "definition": "Creatinine clearance at a dosing visit.",
+    "type": "integer"
+  },
+  "chemo": {
+    "id": "THERAPY.CHEMOTHERAPY",
+    "definition": "Chemotherapy administration decision at a dosing visit based on creatinine clearance and the previous decision.",
+    "type": "code",
+    "codes": ["GIVE", "HOLD", "STOP"]
+  },
+  "ae": {
+    "id": "ADVERSE.INTOLERANCE",
+    "definition": "Intolerance episode recorded at a later visit.",
+    "type": "code",
+    "codes": ["INTOLERANCE"]
+  },
+  "baseline_anc": {
+    "id": "LAB.ANC.BASELINE",
+    "definition": "Absolute neutrophil count at baseline.",
+    "type": "integer"
+  },
+  "nadir_anc": {
+    "id": "LAB.ANC.NADIR",
+    "definition": "Absolute neutrophil count at the first induction nadir assessment.",
+    "type": "integer"
+  },
+  "neutropenia": {
+    "id": "LAB.NEUTROPENIA",
+    "definition": "Neutropenia episode record when the nadir absolute neutrophil count is below the threshold.",
+    "type": "code",
+    "codes": ["ANC_LT500"]
+  },
+  "reduction": {
+    "id": "DOSE.REDUCTION",
+    "definition": "Dose reduction based on the nadir absolute neutrophil count (1 reduced, 0 unchanged).",
+    "type": "code",
+    "codes": ["0","1"]
+  },
+  "off": {
+    "id": "THERAPY.STOP",
+    "definition": "Permanent treatment discontinuation record and reason.",
+    "type": "code",
+    "codes": ["NEVER_TREATED", "PD", "AE"]
+  },
+  "new_tx": {
+    "id": "THERAPY.NEW",
+    "definition": "Record indicating the start of new non-study systemic therapy.",
+    "type": "code",
+    "codes": ["TRUE"]
+  },
+  "outcome": {
+    "id": "SURVIVAL.STATUS",
+    "definition": "Death or loss to follow-up ending observation.",
+    "type": "code",
+    "codes": ["DEATH", "LOST"]
+  }
+}

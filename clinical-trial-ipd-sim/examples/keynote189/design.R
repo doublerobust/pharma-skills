@@ -5,7 +5,7 @@ k189_design <- function(n = 570L) {
   horizon <- 840L
   scans <- c(42,84,seq(147,336,63),seq(420,horizon,84))
   list(id = "KEYNOTE189_SYNTHETIC", protocol_version = "189-12_2022-05-31",
-    model_version = "prospective-1.2", n = n, end_day = horizon,
+    model_version = "prospective-1.3", n = n, end_day = horizon,
     source = "https://cdn.clinicaltrials.gov/large-docs/80/NCT02578680/Prot_SAP_001.pdf",
     sha256 = "909d07cdb5631ac51002e618219a918c77671a8978169ebd351d04652c5cc74c",
     visits = lapply(sort(c(10,seq(0,horizon,21))),function(d)

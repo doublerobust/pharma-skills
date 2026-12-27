@@ -100,3 +100,7 @@ applies only to listed decisions. An explicit empty register yields
 `none_identified`. Older runners omitting the register yield `not_performed`.
 The checks enforce the recorded examples and decision metadata. The study
 team assesses completeness and decides the intended interpretation.
+
+For downstream automation, use the [agent handoff guide](handoff.md) to add a
+study-specific `handoff` callback to `write_bundle()`. The full run directory
+contains answers and may contain descriptive case IDs. Keep it private.

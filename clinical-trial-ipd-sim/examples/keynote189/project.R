@@ -54,20 +54,26 @@ k189_cut <- function(events, calendar) {
   list(events = x, answers = answers)
 }
 
+k189_tables <- function() {
+  list(baseline = c("entry","age","sex","ecog","tps","smoke","platinum","bsa","renal","arm"),
+       dosing = c("study_drug","pemetrexed","platinum_mg","crossover","cross_dose"),
+       scans = c("scan0","bicr","site","cross_scan"),
+       safety = c("crcl","chemo","ae","baseline_anc","nadir_anc","neutropenia","reduction"),
+       followup = c("off","new_tx","outcome"))
+}
+
+k189_cuts <- function(test) if (test) c(84,840) else c(180,365,840)
+
 write_k189 <- function(events, folder, study) {
   test <- basename(folder) == "scenarios"
-  dirs <- if (test) c(84,840) else c(180,365,840)
+  dirs <- k189_cuts(test)
   for (d in dirs) {
     z <- k189_cut(events,d)
     check_table11(z$events,z$answers)
     x <- z$events
     cut <- file.path(folder, paste0("calendar_",d))
     check(dir.create(cut), "Cannot create cut")
-    baseline <- c("entry","age","sex","ecog","tps","smoke","platinum","bsa","renal","arm")
-    tabs <- list(baseline = baseline, dosing = c("study_drug","pemetrexed","platinum_mg","crossover","cross_dose"),
-      scans = c("scan0","bicr","site","cross_scan"),
-      safety = c("crcl","chemo","ae","baseline_anc","nadir_anc","neutropenia","reduction"),
-      followup = c("off","new_tx","outcome"))
+    tabs <- k189_tables()
     for (nm in names(tabs)) {
       rows <- x[x$rule %in% tabs[[nm]],]
       if (nm == "followup") rows <- rows[rows$rule != "new_tx" | rows$value == "TRUE",]

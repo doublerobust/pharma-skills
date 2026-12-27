@@ -1,0 +1,16 @@
+{
+  "request_type": "generate_scenario",
+  "study": "KEYNOTE189_SYNTHETIC",
+  "seed": 189,
+  "target_rule": "PFS.NEW_TX",
+  "constraints": [
+    "documented_partial_response",
+    "treatment_discontinuation_due_to_AE",
+    "new_therapy_before_progression",
+    "death_after_new_therapy"
+  ],
+  "requested_cases": 10,
+  "data_cuts": [84, 105, 140, 210],
+  "variant": {"death_day": 175},
+  "include_expected_results": true
+}

@@ -1,6 +1,6 @@
 ---
 name: clinical-trial-ipd-sim
-description: Simulate longitudinal synthetic clinical trial IPD from a protocol for early statistical programming before eCRFs, SAP or observed outcomes exist. Review protocol ambiguities with synthetic cases and compare alternative derivations. Generate patient event graphs and targeted tests, optionally informed by authorized historical trials. Also supports retrospective reconstruction from posted results. Excludes trial power and operating-characteristic simulations.
+description: Simulate longitudinal synthetic clinical trial IPD from a protocol for early statistical programming before eCRFs, SAP or observed outcomes exist. Review ambiguities, build patient event graphs, request paired test cases and prepare role-specific agent inputs with executable derivations and change-impact analysis. Optionally use authorized historical trials. Supports retrospective reconstruction from posted results. Excludes trial power and operating-characteristic simulations.
 ---
 
 # Stage 1 · Protocol to synthetic patient histories
@@ -47,6 +47,13 @@ examples and validation. Do not run it as a prerequisite.
    causal claims or establish treatment effects.
 
 ## Handoff
+
+For automated programming, downstream agents, constrained case requests or
+impact analysis, follow the [agent handoff guide](stage1/handoff.md). Build
+the clinical dictionary and analysis rules from the study's own evidence.
+Validate each released cut against independent expectations. Give a worker
+only its designated role and cut in an isolated workspace. Keep descriptive
+scenario IDs, future records and QC answers private.
 
 Deliver the study specification, R rules, scenario and assumption registers,
 study graph, separate patient nodes and typed edges, provisional event tables,
