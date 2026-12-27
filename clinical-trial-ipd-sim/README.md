@@ -23,6 +23,10 @@ episode and decision tables. At day 15 RESTART's episode is open. The day 28
 cut includes the later resolution. These are synthetic programming fixtures.
 The second run uses two small, entirely invented historical lab exports.
 
+For a real public protocol, try the [KEYNOTE-189 exercise](examples/keynote189/README.md).
+It produces a synthetic 570-person cohort and separate test paths with calendar
+cuts, dose records, imaging and review answers. No observed IPD is needed.
+
 Read the [study authoring guide](stage1/guide.md) and
 [historical input contract](stage1/history.md) before adapting the example.
 The direct historical importer is specific to paired ANC values. The simulation

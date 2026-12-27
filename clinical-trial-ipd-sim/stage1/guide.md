@@ -55,6 +55,12 @@ patient-specific input, including those used in the activation predicate.
   decisions that matter. Skipped rules produce no node. A rule may schedule one
   extra visit by returning `list(type=...,day=...)` from `schedule(value,day,p)`.
   The queue rejects colliding days. A schedule edge records why the visit exists.
+  For an absorbing event such as death, setting `terminal = TRUE` on the new
+  visit removes queued visits on or after that day. Schedule such an event
+  before any other follow-up. A roster may provide per-participant context
+  through `write_bundle(..., roster = ...)`, available to rules as `p$person`.
+  Store only synthetic values there and emit the input nodes so their roles
+  remain traceable. See [KEYNOTE-189](../examples/keynote189/README.md).
 - Stable node keys are `subject/rule@day`. The seed and key select a private stream.
   Draw only inside `compute`. Keep subject and rule IDs stable between versions.
   Model distinct same-day events with distinct rule IDs. Extend the key with an

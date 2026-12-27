@@ -117,6 +117,9 @@ simulate_history <- function(study, rules, subject, seed, force = list()) {
         next_visit <- r$schedule(value, day, study$params)
         if (!is.null(next_visit)) {
           check(whole(next_visit$day) && next_visit$day > day, "Invalid follow-up order")
+          # An absorbing event (e.g. death) supersedes even a same-day planned visit.
+          if (isTRUE(next_visit$terminal))
+            queue <- Filter(function(v) v$day < next_visit$day, queue)
           next_visit$trigger <- uid
           queue[[length(queue) + 1L]] <- next_visit
         }

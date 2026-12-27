@@ -21,7 +21,9 @@ examples and validation. Do not run it as a prerequisite.
 2. Build a study folder outside the skill using the
    [implementation guide](stage1/guide.md) and [worked study](examples/prospective/protocol.md).
    The agent reads the protocol and writes the study-specific R rules. Replace
-   example rules and assumptions with the study's own. Map each requirement
+   example rules and assumptions with the study's own. For oncology calendar cuts,
+   stratification and competing events, see [KEYNOTE-189](examples/keynote189/README.md).
+   Map each requirement
    to a rule, a test case or a documented gap. Keep unknown analysis decisions
    open. Label design assumptions, clinical hypotheses and fitted estimates separately.
 3. If approved historical data are supplied, follow the

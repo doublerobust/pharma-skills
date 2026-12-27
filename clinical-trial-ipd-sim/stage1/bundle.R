@@ -30,7 +30,11 @@ scenario_checks <- function(nodes, cases) {
 }
 
 simulate_cohort <- function(study, rules, subjects, seed) {
-  records <- lapply(subjects, function(s) simulate_history(study,rules,s$id,seed,s$force))
+  records <- lapply(subjects, function(s) {
+    individual <- study
+    if (!is.null(s$context)) individual$params$person <- s$context
+    simulate_history(individual,rules,s$id,seed,s$force)
+  })
   combine <- function(key) do.call(rbind, lapply(records, "[[", key))
   list(nodes = combine("nodes"), edges = combine("edges"))
 }
@@ -42,12 +46,14 @@ project_events <- function(nodes, day = Inf) {
         c("subject","node","day","rule","value","unit")]
 }
 
-write_bundle <- function(study, rules, cases, seed, out, validate, evidence = NULL, export = NULL) {
+write_bundle <- function(study, rules, cases, seed, out, validate, evidence = NULL, export = NULL,
+                         roster = NULL) {
   check_rules(rules)
   check(whole(seed) && whole(study$n) && study$n > 0 && whole(study$end_day),
         "Invalid seed, N or end day")
   check(!file.exists(out), "Choose an unused output path")
-  roster <- lapply(seq_len(study$n), function(i) list(id = sprintf("P%05d", i)))
+  if (is.null(roster)) roster <- lapply(seq_len(study$n), function(i) list(id = sprintf("P%05d", i)))
+  check(length(roster) == study$n, "Roster must match planned N")
   ids <- vapply(c(roster, cases), function(s) s$id, character(1))
   check(valid_id(ids) && !anyDuplicated(ids), "Overlapping or invalid subject IDs")
   check(length(cases) > 0, "Declare at least one coverage scenario")
