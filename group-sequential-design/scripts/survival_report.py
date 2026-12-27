@@ -1,4 +1,5 @@
 """Render and validate the survival-v1 Word tables against verified results."""
+import hashlib
 import json
 import math
 import sys
@@ -54,6 +55,8 @@ def tables(r):
 
 def validate(out, r):
     s = r["spec"]
+    if r.get("design_script_md5") != hashlib.md5((out / "gsd_design.R").read_bytes()).hexdigest():
+        return ["gsd_design.R changed since the last run. Rerun finish.py."]
     prefix = r["endpoints"].lower() + "_"
     snapshot = r["verification"].get("design", {})
     if not snapshot or any(k not in r or r[k] != v for k, v in snapshot.items()):
@@ -81,6 +84,9 @@ def validate(out, r):
     actual = [[[c.text for c in row.cells] for row in t.rows] for t in doc.tables]
     if actual != [rows for _, rows in tables(r)]:
         return ["Word tables differ from verified design results. Regenerate the report."]
+    prose = [p.text for p in doc.paragraphs]
+    if any(f"Warning: {w}" not in prose for w in r["design_warnings"]):
+        return ["The report omits a design warning. Regenerate the report."]
     return []
 
 
@@ -100,6 +106,8 @@ def render(out):
     gap = 100 * (s["power"] - r["power_target"])
     doc.add_paragraph(f'Analytical power is {s["power"]:.2%} against a target of '
                       f'{r["power_target"]:.2%} ({gap:+.2f} percentage points).')
+    for warning in r["design_warnings"]:
+        doc.add_paragraph().add_run(f"Warning: {warning}").bold = True
     for title, rows in tables(r):
         if title.startswith("Simulation"):
             doc.add_page_break()
