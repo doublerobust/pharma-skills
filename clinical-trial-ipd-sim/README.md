@@ -39,10 +39,14 @@ With the R package `openssl` installed, the example also creates
 [role-specific agent inputs](stage1/handoff.md) and supports on-demand paired
 scenarios, executable JSON rules and dependency impact queries.
 
-Read the [study authoring guide](stage1/guide.md) and
-[historical input contract](stage1/history.md) before adapting the example.
-The direct historical importer is specific to paired ANC values. The simulation
-engine accepts new studies through R rules. It does not parse PDFs automatically.
+## Fit and review a longitudinal DAG
+
+Use the [offline learning workflow](stage1/learning/guide.md) to compare protocol,
+historical and updated conditional models, reconstruct cuts, check interval-observed
+progression and replay reviewed rules. The oncology adapter consumes a masked
+opportunity table. The [paired ANC example](stage1/history.md) is a separate
+minimal adapter. See the [study authoring guide](stage1/guide.md) for new studies.
+Neither path automatically parses PDFs or sponsor exports.
 
 The [original retrospective examples](retrospective-readme.md) and their
 [agent instructions](retrospective.md) remain available separately.

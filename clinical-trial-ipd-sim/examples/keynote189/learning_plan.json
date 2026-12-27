@@ -1,0 +1,48 @@
+{
+  "purpose": "replay",
+  "version": "pilot_v1",
+  "authorized": false,
+  "masked": false,
+  "comparable": false,
+  "opportunities_reviewed": false,
+  "illness_assumptions_reviewed": false,
+  "unit": "mL/min",
+  "history_weight": 0.5,
+  "margin": 0.001,
+  "min_subjects": 10,
+  "cuts": [
+    {
+      "id": "A",
+      "day": 180,
+      "mode": "snapshot",
+      "file": "target_A.csv",
+      "history": "history_A.csv",
+      "history_version": "release_A",
+      "history_day": 360,
+      "history_mode": "snapshot",
+      "history_available": 150
+    },
+    {
+      "id": "A_back",
+      "day": 180,
+      "mode": "reconstructed",
+      "file": "target_final.csv",
+      "history": "history_A.csv",
+      "history_version": "release_A",
+      "history_day": 360,
+      "history_mode": "snapshot",
+      "history_available": 150
+    },
+    {
+      "id": "B",
+      "day": 365,
+      "mode": "reconstructed",
+      "file": "target_final.csv",
+      "history": "history_A.csv",
+      "history_version": "release_A",
+      "history_day": 360,
+      "history_mode": "snapshot",
+      "history_available": 150
+    }
+  ]
+}

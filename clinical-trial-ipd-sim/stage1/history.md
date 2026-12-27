@@ -6,6 +6,10 @@ access and blinding plan. Keep patient rows outside the repository, prompts,
 worker requests and generated bundles. Review derived summaries for disclosure
 risk before sharing. Only the bundled fictional fixtures are for public demos.
 
+For longitudinal fitting, candidate dependencies or cumulative blinded updates,
+use the [opportunity and database lock workflow](learning/guide.md). It includes
+a runnable oncology adapter and a separate interval-observed mortality diagnostic.
+
 ## Harmonize before fitting
 
 Record historical versions, population, regimen, assessment windows, censoring,

@@ -1,7 +1,6 @@
-k189_contracts <- function(study, here) {
+k189_contracts <- function(study, here, rules=k189_rules()) {
   input <- function(name) read_spec(file.path(here,paste0(name,".json")))
   review <- input("review")
-  rules <- k189_rules()
   timing <- list(day="Elapsed days from randomization, day zero inclusive",
                  calendar_day="Elapsed days from recruitment opening",
                  entry_concept="RANDOMIZATION.DAY",

@@ -8,6 +8,11 @@ inputs from a later document. It cannot serve as a blinded historical benchmark.
 No individual participant data, published efficacy estimates or actual allocation
 lists were used for fitting.
 
+For an offline historical fit or a masked database replay, follow the
+[learning guide](../../stage1/learning/guide.md). Its [runner](learn.R) uses
+a separate reviewed input view. The synthetic arm and treatment columns in
+these example outputs do not belong in the masked view.
+
 ## Run and inspect
 
 From the repository root, with R 4, jsonlite and openssl, use a fresh output directory.

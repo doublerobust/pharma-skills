@@ -1,6 +1,6 @@
 ---
 name: clinical-trial-ipd-sim
-description: Simulate longitudinal synthetic clinical trial IPD from a protocol for early statistical programming before eCRFs, SAP or observed outcomes exist. Review ambiguities, build patient event graphs, request paired test cases and prepare role-specific agent inputs with executable derivations and change-impact analysis. Optionally use authorized historical trials. Supports retrospective reconstruction from posted results. Excludes trial power and operating-characteristic simulations.
+description: Simulate synthetic clinical trial IPD for early statistical programming, fit a longitudinal DAG to authorized historical and pooled blinded data, replay database locks and identify dependencies for review. Build patient event graphs, resolve protocol ambiguities and generate paired test cases and role-specific agent handoffs. Supports retrospective reconstruction from posted results. Excludes power and operating-characteristic simulations.
 ---
 
 # Stage 1 · Protocol to synthetic patient histories
@@ -9,6 +9,19 @@ Start here for a prospective trial, even if its protocol already has an NCT ID.
 For a request to reproduce posted results and export CRFs or ODM, use the
 [retrospective workflow](retrospective.md) instead. That path has its own inputs,
 examples and validation. Do not run it as a prerequisite.
+
+## Learn from historical trials or blinded data cuts
+
+For fitting, diagnostics, DAG revision or replay, use the [learning workflow](stage1/learning/guide.md).
+Run its fictional example when no approved data view exists. Keep records and fitted
+objects local. Never request participant rows in chat or pass them to a worker.
+Start with a single observable process and the study's actual eligibility rules.
+Distinguish events, observation and reporting. Compare a fixed graph and conditional
+alternatives on separate subjects, freeze the candidates and score the next interval
+before updating. Report the assumptions that failed, competing explanations,
+uncertainty, data limitations and the decision required. Treat structural changes
+as proposals. Only apply a reviewed decision. Preserve the source DAG, endpoint
+logic, blinding and forced scenario tests.
 
 ## Prospectively simulate a study
 
