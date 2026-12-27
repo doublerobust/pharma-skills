@@ -83,6 +83,10 @@ output/gsd_{disease}_{endpoints}_{YYYYMMDD}/
            ├── analysis_time.md
            ├── scripts/
            │   ├── gsd_lib.R               # executable rules (sourced by every R script)
+           │   ├── modules/                # helpers loaded by gsd_lib.R on first use
+           │   ├── finish.py               # one-command run for standard single-endpoint designs
+           │   ├── survival_report.py      # Word report for that run
+           │   ├── gsd_verification.R      # simulation script for that run
            │   ├── check_deliverables.py   # delivery gate
            │   └── gsd_report_template.py
            ├── tests/
@@ -121,6 +125,9 @@ The skill will guide you through the remaining parameters interactively.
 |------|---------|
 | `SKILL.md` | Entry point: Q0 (new design vs lock recalculation), the 11-step workflow, Q1–Q16, judgment calls |
 | `scripts/gsd_lib.R` | Executable rules: events, boundaries, multiplicity validation, timing resolution, lrsim verification, lock recalculation, results JSON. Each stops with a message naming the fix |
+| `scripts/modules/` | The helper functions behind `gsd_lib.R`, grouped by topic and loaded on first use |
+| `scripts/finish.py` | Standard single-endpoint designs: runs the design, simulation, Word report and delivery gate in one command |
+| `scripts/survival_report.py`, `scripts/gsd_verification.R` | Report and simulation scripts that `finish.py` copies into the output folder |
 | `scripts/check_deliverables.py` | Delivery gate: files, verification, timing acceptance, report freshness, no hardcoded design values (`--recalc` for locks) |
 | `scripts/gsd_report_template.py` | Template-driven Word report generator |
 | `examples.md` | One runnable recipe per design pattern (executed by the tests) |

@@ -78,6 +78,8 @@ project <- function(t) {
 }
 near(project(find_event_time(539, .05, .75, .001, 25, 23)), 539, 1e-4)
 fails(find_event_time(539, .05, .75, .001, 25, 23, horizon = 60), 'yield at most')
+late <- tryCatch(find_event_time(539, .05, .75, .001, 25, 23), warning = conditionMessage)
+stopifnot(grepl("over 95% of the", late, fixed = TRUE))
 near(find_event_time(expected_events(23, .05, .75, .001, 25, 23),
                      .05, .75, .001, 25, 23, horizon = 0), 23)
 fails(find_event_time(NA_real_, .05, .75, .001, 25, 23), 'positive finite')

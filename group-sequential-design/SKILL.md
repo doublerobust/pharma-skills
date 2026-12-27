@@ -14,30 +14,6 @@ compatibility: >
 
 ## How this skill is built
 
-## Standard single-endpoint report
-
-For confirmed, fixed integer event triggers (two or more looks), exponential
-OS/PFS/DFS, equal allocation, and efficacy only or nonbinding HSD futility,
-use this route for steps 6–10. Keep the custom workflow for other designs.
-Create `out/gsd_design.R` with the following calls, substituting study inputs.
-
-```r
-source(file.path(Sys.getenv("GSD_SKILL_DIR", "skill"), "scripts", "gsd_lib.R"))
-out <- Sys.getenv("GSD_OUT_DIR", "out")
-dir.create(out, showWarnings = FALSE)
-write_survival_design(out, setting = "Example", endpoint = "OS",
-  events = c(340, 520), gamma = c(16, 30, 30), R = c(3, 3, 18),
-  lambdaC = log(2)/12, hr = .75, eta = .001, alpha = .025, power = .90,
-  sfu = sfLDOF, futility = NULL, min_followup = 0, min_gap = 0,
-  final_followup = 0, n_sim = 10000)
-```
-
-Use monthly hazards and enrollment period lengths. For nonbinding futility,
-set `futility` to the HSD gamma. Run `python <skill>/scripts/finish.py out`
-from the study folder. This runs the design, generates and runs verification,
-renders the Word tables and runs the delivery gate. It prints the key values.
-No template edits are needed. On a timing conflict return to step 7.
-
 Rules live in code. This file holds the workflow, the questions, and the
 judgment calls.
 
@@ -67,6 +43,42 @@ design script, timing check, verification, report, delivery gate.
 
 **When context is compressed, keep:** settled decisions, then computed numbers
 (events, boundaries, power, N), then pass/fail status. Drop tool logs.
+
+---
+
+## Standard single-endpoint report
+
+For confirmed, fixed integer event triggers (two or more looks), exponential
+OS/PFS/DFS, equal allocation, and efficacy only or nonbinding HSD futility,
+use this route for steps 6–10. Keep the custom workflow for other designs.
+Create `out/gsd_design.R` with the following calls, substituting study inputs.
+
+```r
+source(file.path(Sys.getenv("GSD_SKILL_DIR", "skill"), "scripts", "gsd_lib.R"))
+out <- Sys.getenv("GSD_OUT_DIR", "out")
+dir.create(out, showWarnings = FALSE)
+write_survival_design(out, setting = "Example", endpoint = "OS",
+  events = c(340, 520), gamma = c(16, 30, 30), R = c(3, 3, 18),
+  lambdaC = log(2)/12, hr = .75, eta = .001, alpha = .025, power = .90,
+  sfu = sfLDOF, futility = NULL, min_followup = 0, min_gap = 0,
+  final_followup = 0, n_sim = 10000)
+```
+
+Use monthly hazards and enrollment period lengths. For nonbinding futility,
+set `futility` to the HSD gamma. Run `python <skill>/scripts/finish.py out`
+from the study folder. This runs the design, generates and runs verification,
+renders the Word tables and runs the delivery gate. It prints the key values.
+No template edits are needed. This single command is the one exception to
+"one artifact per turn".
+
+- **Timing conflict:** the run stops and names each failed rule. Return to
+  step 7. If the user accepts the timing, add
+  `accept_timing = "<their rationale>"` and rerun.
+- **`WARN` lines** (power below target, accepted timing, very late analyses)
+  do not stop the run. They also appear in the report. Show every one to the
+  user, with the options, before delivering.
+- **After any change** to `gsd_design.R`, rerun `finish.py`. The gate fails if
+  the script changed since the last run.
 
 ---
 

@@ -74,7 +74,7 @@ inconsistent["checks"][0]["simulated"] = 0
 for edit in ({"total_N": None}, {"total_N": -50}, {"timing_checks": {}},
              {"verification": {"all_pass": True}}, {"verification": failed},
              {"min_gap": 20}, {"min_followup": 12}, {"verification": inconsistent}, {"events_ia": 210}, {"os_power": .935},
-             {"ia_time": 18, "fa_time": 21}, {"alpha_os": .02, "alpha_pfs": .015},
+             {"ia_time": 18, "fa_time": 21}, {"alpha_os": .02, "alpha_pfs": .015}, {"alpha_os": .025, "alpha_pfs": .025},
              {"timing_checks": {"all_constraints_met": True, "min_followup_met": False}},
              {"timing_checks": {"all_constraints_met": False, "user_accepted": "false"}}):
     payload = json.loads(original)
@@ -160,6 +160,27 @@ for args in ('"PFS", c(234,334), 24, 20, log(2)/7.5, .70, .01, sfu=sfHSD, sfupar
     doc.tables[1].cell(1, 1).text = "999"
     doc.save(document)
     assert "Word tables differ" in run(standard_gate, expect=1)
+# A script edited after the run, accepted timing and a power shortfall.
+source_lib = 'source(file.path(Sys.getenv("GSD_SKILL_DIR"),"scripts","gsd_lib.R"))\n'
+
+
+def write_design(args):
+    design.write_text(source_lib + f'write_survival_design(Sys.getenv("GSD_OUT_DIR"), "Test", {args})\n')
+
+
+short = '"OS", c(110,200), c(16,20), c(3,12), log(2)/12, .75, .001'
+write_design(short)
+printed = run(finish)
+assert "check_deliverables: PASS" in printed and "WARN  Calculated power 52.68% is below" in printed
+assert any(p.text.startswith("Warning: Calculated power") for p in Document(standard / "gsd_report.docx").paragraphs)
+write_design(short.replace(".75", ".65"))
+assert "gsd_design.R changed" in run(standard_gate, expect=1)
+close = '"PFS", c(380,460), c(16,30,30), c(3,3,18), log(2)/9, .75, .001'
+write_design(close)
+run(finish, expect=1)
+write_design(close + ', accept_timing="Sites can support both cuts"')
+printed = run(finish)
+assert "check_deliverables: PASS" in printed and "Sites can support both cuts" in printed
 design.write_text("# no design written")
 run(finish, expect=1)
 custom = standard / "gsd_report.py"

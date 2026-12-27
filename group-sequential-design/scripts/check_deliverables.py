@@ -173,9 +173,11 @@ def check_design(out: Path):
     split = [r[k] for k in ("alpha_os", "alpha_pfs", "alpha_dfs") if k in r]
     if isinstance(hyps, dict) and hyps and all(isinstance(v, dict) and "alpha_initial" in v for v in hyps.values()):
         split = [v["alpha_initial"] for v in hyps.values()]
-    if len(split) > 1 and (not all(finite(x) and x >= 0 for x in split) or not finite(r.get("alpha"))
-                           or abs(sum(split) - r["alpha"]) > 1e-10):
-        fails.append("Initial allocations must be nonnegative and sum to alpha")
+    total = r.get("alpha", 0.025)  # Same default as gsd_report_template.py
+    if len(split) > 1 and (not all(finite(x) and x >= 0 for x in split) or not finite(total)
+                           or abs(sum(split) - total) > 1e-10):
+        fails.append(f"Initial alpha allocations {split} must be nonnegative and sum to alpha ({total}). For "
+                     "hierarchical testing, set alpha_initial = 0 for each gated hypothesis in 'hypotheses'")
     diagram = out / "multiplicity_diagram.png"
     if (len(split) > 1 or isinstance(hyps, dict) and len(hyps) > 1) and not (diagram.is_file() and diagram.stat().st_size):
         fails.append("multi-hypothesis design without multiplicity_diagram.png: call plot_multiplicity()")
@@ -244,6 +246,10 @@ def main(argv):
         return 2
     out = Path(argv[1])
     fails = check_recalc(out) if "--recalc" in argv else check_design(out)
+    if "--recalc" not in argv and (out / "gsd_results.json").exists():
+        # Decisions to show the user. They do not block delivery.
+        for w in json.loads((out / "gsd_results.json").read_text(encoding="utf-8")).get("design_warnings") or []:
+            print(f"WARN  {w}")
     for f in fails:
         print(f"FAIL  {f}")
     print(f"check_deliverables: {'FAIL' if fails else 'PASS'} ({len(fails)} problem(s)) in {out}")

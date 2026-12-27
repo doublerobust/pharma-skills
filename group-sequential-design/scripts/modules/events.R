@@ -92,6 +92,10 @@ find_event_time <- function(target, lambdaC, hr, eta, gamma, R, ratio = 1,
       "yield at most ~%.8g within %g months of enrollment end. Increase N, extend ",
       "follow-up, or lower the event target."), target,
       format(round(sum(gamma * R) * prevalence)), cap, horizon))
+  if (target > 0.95 * cap)
+    warning(sprintf(paste0("%g events is over 95%% of the ~%.0f achievable within %g months of enrollment end. ",
+      "The projected date is late and very sensitive to the assumptions; consider more patients or fewer events."),
+      target, cap, horizon), call. = FALSE)
   # Finite hazards leave positive survival at every finite date, even when
   # floating point arithmetic rounds the event expectation up to enrollment.
   if (target >= sum(gamma * R) * prevalence)
