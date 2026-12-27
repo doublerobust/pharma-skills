@@ -1,0 +1,12 @@
+{
+  "version": "synthetic_history_v1",
+  "use_for_simulation": true,
+  "train": {
+    "file": "old.csv", "id_column": "SUBJ", "baseline_column": "ANC0",
+    "day15_column": "ANC15", "unit": "cells/uL", "comparable": true
+  },
+  "evaluation": {
+    "file": "later.csv", "id_column": "participant", "baseline_column": "reference",
+    "day15_column": "pre_dose", "unit": "10^9/L", "comparable": true
+  }
+}

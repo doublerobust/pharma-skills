@@ -1,0 +1,27 @@
+[
+  {
+    "id": "BOUNDARY", "source": "P2",
+    "force": {"anc@15": 1.0},
+    "expect": {"decision@15": "give", "dose2@15": 1, "received@28": true},
+    "absent": ["onset@15","anc@18"]
+  },
+  {
+    "id": "RESTART", "source": "P2",
+    "force": {"anc@15": 0.8, "anc@18": 1.2},
+    "expect": {"onset@15": "low", "decision@15": "hold", "resolution@18": "recovered",
+               "dose2@18": 0.75, "received@28": true},
+    "absent": ["dose2@15","anc@21"]
+  },
+  {
+    "id": "LAST_DAY", "source": "P2",
+    "force": {"anc@15": 0.8, "anc@18": 0.9, "anc@21": 1.0},
+    "expect": {"decision@18": "hold", "resolution@21": "recovered", "dose2@21": 0.75, "received@28": true},
+    "absent": ["dose2@18"]
+  },
+  {
+    "id": "STOP", "source": "P2",
+    "force": {"anc@15": 0.8, "anc@18": 0.7, "anc@21": 0.9},
+    "expect": {"decision@21": "stop", "received@28": false},
+    "absent": ["resolution@21","dose2@21","anc@24"]
+  }
+]

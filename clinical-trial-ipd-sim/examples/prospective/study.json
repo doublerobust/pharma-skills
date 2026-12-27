@@ -1,0 +1,26 @@
+{
+  "id": "TRACE-01",
+  "protocol_version": "1.0",
+  "model_version": "1.0",
+  "n": 100,
+  "end_day": 28,
+  "visits": [
+    {"day": 0, "type": "screen"},
+    {"day": 1, "type": "start"},
+    {"day": 15, "type": "planned"},
+    {"day": 28, "type": "close"}
+  ],
+  "params": {
+    "threshold": 1.0, "recheck_days": 3, "last_day": 21, "restart_units": 0.75,
+    "baseline_mean": 3.5, "baseline_sd": 0.8,
+    "post_mean": 1.5, "slope": 0.4, "post_sd": 0.7,
+    "increment": 0.55, "increment_sd": 0.35
+  },
+  "evidence": [
+    {"source": "protocol.md#P1", "status": "fixed", "fields": ["visits","n"]},
+    {"source": "protocol.md#P2", "status": "fixed", "fields": ["threshold","recheck_days","last_day","restart_units"]},
+    {"source": "protocol.md#P3", "status": "fixed", "fields": ["end_day"]},
+    {"source": "protocol.md#M1", "status": "assumed", "fields": ["baseline_mean","baseline_sd","post_mean","slope","post_sd","increment","increment_sd"]}
+  ],
+  "open_questions": ["P3: handling an open episode in safety tables is pending the SAP."]
+}
