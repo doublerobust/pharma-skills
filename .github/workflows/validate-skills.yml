@@ -43,3 +43,7 @@ jobs:
       - name: Run automation unit tests
         run: |
           uv run --with pytest pytest _automation/tests/ -v
+
+      - name: Run document reader tests
+        run: |
+          uv run python group-sequential-design/tests/test_prepare_documents.py

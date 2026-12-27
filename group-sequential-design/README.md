@@ -128,6 +128,9 @@ python group-sequential-design/scripts/prepare_documents.py --questions question
 
 Start the agent in the new `review/` directory and give it **only `prompt.md`** as
 the initial request. The reader selects up to 28,000 characters of verbatim passages.
+Tables up to 2,500 characters stay whole. The rest of a longer table is added while
+there is room. Otherwise its label gives the lines where the rest is. The reader warns when the best match for a
+question is not included, which can happen with long question lists.
 Follow the line references into `source.md` for missing context, split tables or
 lists, and conflicting amendments. `headings.txt` lists likely headings and `manifest.json`
 records the selected ranges and file hashes. Check figures against the originals.
