@@ -19,6 +19,7 @@ no filesystem access control.
 | `specification/` | Concept dictionary, derivation rules, decision status and dependency graph. No patient records. |
 | `orchestration/` | Impact graph, mapping from decision aliases to review IDs and scenario catalog. Keep this separate from programming. |
 | `programming/<cohort>/calendar_<day>/` | One cut of observable records, dictionary and rules. Use the same inputs for independent programming in separate workspaces. |
+| `yamaa/<cohort>/calendar_<day>/` | Optional [executable project](yamaa/guide.md) generated from one programming cut. Contains copies of synthetic inputs. Keep independent implementations separate. |
 | `qc/<cohort>/calendar_<day>/` | Private ID crosswalk and expected results. Use after independent programs submit results. |
 | `reporting/representative/calendar_<day>/` | Synthetic counts by arm, denominator, endpoint and outstanding decision context. Development only. |
 
@@ -39,7 +40,10 @@ with visible synthetic treatment assignments. It provides no treatment blind.
    [concepts.json](../examples/keynote189/concepts.json). `study_concepts()`
    joins the units and source from the study rules and the table from the
    projection. Check units, types, code sets and one record per subject,
-   concept and elapsed day. Extend the key for within-day repeats first.
+   concept and elapsed day. A source with same-day repeats must mark each
+   eligible concept as repeatable and provide a positive, stable `occurrence`
+   in every table. Keep the source node unique for every occurrence and
+   preserve its event ID across cuts. Never infer sequence from opaque keys.
 2. Author [analysis.json](../examples/keynote189/analysis.json) from the
    applicable protocol and study decisions. Link a decision alias to its
    register ID and selected option. A missing, open or changed selection

@@ -72,6 +72,9 @@ agent_cut <- function(session, cohort, day, events, answers, report=NULL, includ
                   event_id=opaque_ids(session,"event",events$node),day=events$day,
                   concept=unname(ct$ids[events$rule]),value=events$value,unit=events$unit,
                   calendar_day=events$calendar_day, stringsAsFactors=FALSE)
+  # Adapters with repeated same-day records supply a stable source occurrence.
+  # Never infer it from the order of opaque IDs or renumber it at a later cut.
+  if ("occurrence" %in% names(events)) x$occurrence <- events$occurrence
   check_concept_rows(x,ct$semantics$concepts)
   qc <- answers
   qc$subject <- opaque_ids(session,"subject",answers$subject)
@@ -90,10 +93,11 @@ agent_cut <- function(session, cohort, day, events, answers, report=NULL, includ
   }
   seal_role(folder,ct,"programming",context)
   if (include_qc) {
+    source_hashes <- read_spec(file.path(folder,"manifest.json"))$sha256
     folder <- path("qc")
     save_table(crosswalk,file.path(folder,"crosswalk.csv"))
     save_table(qc,file.path(folder,"expected.csv"))
-    seal_role(folder,ct,"qc",c(context,list(registry_check="PASS")))
+    seal_role(folder,ct,"qc",c(context,list(registry_check="PASS",source_sha256=source_hashes)))
   }
   if (!is.null(report)) {
     check(cohort=="representative","Do not report scenario counts")

@@ -39,6 +39,15 @@ With the R package `openssl` installed, the example also creates
 [role-specific agent inputs](stage1/handoff.md) and supports on-demand paired
 scenarios, executable JSON rules and dependency impact queries.
 
+## Run a yamaa project
+
+The [optional yamaa workflow](stage1/yamaa/guide.md) compiles the synthetic
+KEYNOTE-189 programming handoff into a project with staged observations,
+provisional DM, EX, LB, RS, ADSL and ADTTE datasets, and rule lineage. Compare
+competing censoring conventions on the same records. A separate Python reviewer
+checks the frozen project against R expectations. The R workflow runs without
+Python or yamaa.
+
 ## Fit and review a longitudinal DAG
 
 Use the [offline learning workflow](stage1/learning/guide.md) to compare protocol,

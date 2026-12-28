@@ -1,6 +1,6 @@
 ---
 name: clinical-trial-ipd-sim
-description: Simulate synthetic clinical trial IPD for early statistical programming, fit a longitudinal DAG to authorized historical and pooled blinded data, replay database locks and identify dependencies for review. Build patient event graphs, resolve protocol ambiguities and generate paired test cases and role-specific agent handoffs. Supports retrospective reconstruction from posted results. Excludes power and operating-characteristic simulations.
+description: Simulate synthetic clinical trial IPD for early statistical programming, fit a longitudinal DAG to authorized historical and pooled blinded data, replay database locks and identify dependencies for review. Build patient event graphs, resolve protocol ambiguities and generate paired test cases, role-specific agent handoffs and optional yamaa specifications with independent QC. Supports retrospective reconstruction from posted results. Excludes power and operating-characteristic simulations.
 ---
 
 # Stage 1 · Protocol to synthetic patient histories
@@ -67,6 +67,12 @@ the clinical dictionary and analysis rules from the study's own evidence.
 Validate each released cut against independent expectations. Give a worker
 only its designated role and cut in an isolated workspace. Keep descriptive
 scenario IDs, future records and QC answers private.
+
+For yamaa, follow the [project and independent QC workflow](stage1/yamaa/guide.md).
+Export one sealed programming cut. Review the translation and decision status
+before using the provisional datasets. Freeze the project before a separate
+reviewer opens the matching QC cut. The working adapter covers synthetic
+KEYNOTE-189. For another study replace its mappings and decision logic first.
 
 Deliver the study specification, R rules, scenario and assumption registers,
 study graph, separate patient nodes and typed edges, provisional event tables,

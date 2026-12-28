@@ -57,6 +57,15 @@ for (cohort in c("representative","scenarios")) {
     stopifnot(length(sem$concepts)==29,reg$decisions$DEC.THERAPY$status=="resolved",
               reg$decisions$DEC.NE$status=="provisional")
     check_concept_rows(x,sem$concepts)
+    stopifnot(identical(verify_role(q)$source_sha256,meta$sha256),
+              identical(unlist(sem$repeat_key),c("subject","concept","day","occurrence")))
+    lab <- x[x$concept=="RENAL.CLEARANCE",][1,]
+    paired <- rbind(lab,lab)
+    paired$occurrence <- c(1L,2L)
+    check_concept_rows(paired,sem$concepts)
+    fail(check_concept_rows(transform(paired,occurrence=1L),sem$concepts),"repeated")
+    fail(check_concept_rows(transform(paired,occurrence=0L),sem$concepts),"positive")
+    fail(check_concept_rows(transform(paired,concept="RANDOMIZATION.ARM"),sem$concepts),"Repeat outside")
     prog <- compile_registry(reg,sem$concepts,reg$decisions)
     replay <- replay_programming(p)
     stopifnot(ncol(replay)==19, nrow(replay)==nrow(qc),

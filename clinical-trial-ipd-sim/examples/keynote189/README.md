@@ -49,6 +49,14 @@ when comparing with these checks. The registry and production conventions may di
   registers with the reviewer. Synthetic assignments are visible in this exercise.
   These tables have no claim to match a sponsor's raw, SDTM or ADaM structure.
 
+## Generate an optional yamaa project
+
+Follow the [yamaa guide](../../stage1/yamaa/guide.md) to execute a programming
+cut, review provisional mappings and quantify how the alternative PFS rules
+change ADTTE. The [mapping metadata](yamaa_concepts.json) augments the clinical
+dictionary. Empty target lists keep the observation in staging. The full test
+uses all five cuts and additional isolated fixtures for the two boundary cases.
+
 ## Exercise the agent interface
 
 Run these commands from `clinical-trial-ipd-sim/`. The first two need no

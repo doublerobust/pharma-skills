@@ -19,14 +19,22 @@ study_concepts <- function(dictionary, rules, tables) {
             all(unlist(d$fixture_only) %in% unlist(d$codes)), paste("Invalid codes",key))
     }
     public[[d$id]] <- c(d[c("definition","type")], list(unit=r$unit, source=r$source, table=nm),
-                        d[intersect(names(d),c("codes","fixture_only"))])
+                        d[intersect(names(d),c("codes","fixture_only","mapping"))])
   }
   list(ids=ids, concepts=public)
 }
 
 check_concept_rows <- function(x, concepts) {
+  keys <- c("subject","day","concept")
+  if ("occurrence" %in% names(x)) {
+    check(all(grepl("^[1-9][0-9]*$",x$occurrence)), "Use positive occurrence numbers")
+    multiple <- unique(x$concept[x$occurrence!=1])
+    check(all(vapply(multiple,function(id) isTRUE(concepts[[id]]$mapping$repeatable),logical(1))),
+          "Repeat outside declared grain")
+    keys <- c(keys,"occurrence")
+  }
   check(all(x$concept %in% names(concepts)) && !anyNA(x$value) &&
-        !anyDuplicated(x[c("subject","day","concept")]), "Unknown or repeated observable")
+        !anyDuplicated(x[keys]), "Unknown or repeated observable")
   for (id in unique(x$concept)) {
     spec <- concepts[[id]]
     rows <- x[x$concept==id,]

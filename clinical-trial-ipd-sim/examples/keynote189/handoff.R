@@ -5,7 +5,21 @@ k189_contracts <- function(study, here, rules=k189_rules()) {
                  calendar_day="Elapsed days from recruitment opening",
                  entry_concept="RANDOMIZATION.DAY",
                  cutoff="Inclusive calendar cut minus entry day. No reporting delay modeled.")
-  ct <- study_contracts(study,rules,k189_tables(),input("concepts"),input("analysis"),review,timing)
+  dictionary <- input("concepts")
+  mappings <- input("yamaa_concepts")
+  check(setequal(names(mappings),vapply(dictionary,"[[","","id")),"Incomplete concept mapping")
+  for (key in names(dictionary)) {
+    m <- mappings[[dictionary[[key]]$id]]
+    check(m$grain %in% c("subject","assessment","event","administration","decision") &&
+          is.logical(m$repeatable) && length(m$repeatable)==1 && is.list(m$targets),
+          "Invalid provisional mapping")
+    dictionary[[key]]$mapping <- c(m,list(status="provisional"))
+  }
+  ct <- study_contracts(study,rules,k189_tables(),dictionary,input("analysis"),review,timing)
+  ct$semantics$record_key <- "event_id"
+  ct$semantics$repeat_key <- c(ct$semantics$key,"occurrence")
+  ct$semantics$grain <- "One concept per subject and day unless a stable positive occurrence is supplied."
+  ct$registry$deliverables <- input("analysis")$deliverables
   # The graph cannot generate these two isolated boundary conditions.
   for (item in review$items) if (!is.null(item$fixture)) {
     v <- review_events(item,NULL,rules)
