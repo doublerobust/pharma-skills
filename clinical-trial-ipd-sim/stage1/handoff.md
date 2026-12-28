@@ -32,6 +32,10 @@ recreates clinical paths from the seed and generates fresh IDs. Compare
 runs through private crosswalks. This is a synthetic programming exercise
 with visible synthetic treatment assignments. It provides no treatment blind.
 
+The [Pilot 7 benchmark](pilot7/guide.md) runs in a separate directory.
+Its `handoffs/<cohort>/calendar_<day>/` contains checked development
+outcomes. Never give that directory to programmers being benchmarked.
+
 ## Adapt another protocol
 
 1. Follow [the study guide](guide.md) and [review decisions](review.md). Define

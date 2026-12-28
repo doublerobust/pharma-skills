@@ -74,6 +74,12 @@ before using the provisional datasets. Freeze the project before a separate
 reviewer opens the matching QC cut. The working adapter covers synthetic
 KEYNOTE-189. For another study replace its mappings and decision logic first.
 
+For R Consortium Pilot 7 integration or measuring when a programming
+error becomes detectable, use the [KN189 replay](stage1/pilot7/guide.md).
+Keep the source summaries empty. Distinguish the upstream candidate, the
+dated-death experiment and the independently checked endpoint program.
+Release only a reviewed development handoff for the requested cut.
+
 Deliver the study specification, R rules, scenario and assumption registers,
 study graph, separate patient nodes and typed edges, provisional event tables,
 coverage and manifest. Give the statistician the ambiguity register and case

@@ -57,6 +57,12 @@ change ADTTE. The [mapping metadata](yamaa_concepts.json) augments the clinical
 dictionary. Empty target lists keep the observation in staging. The full test
 uses all five cuts and additional isolated fixtures for the two boundary cases.
 
+## Replay R Consortium Pilot 7
+
+Use the [Pilot 7 benchmark](../../stage1/pilot7/guide.md) for an external
+standardization pipeline. This separate test uses the same sealed programming
+cuts, two review-only boundary fixtures and a fixed upstream revision.
+
 ## Exercise the agent interface
 
 Run these commands from `clinical-trial-ipd-sim/`. The first two need no

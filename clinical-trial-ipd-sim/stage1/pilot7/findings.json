@@ -1,0 +1,19 @@
+{
+  "DEC-ANALYSIS": {"scope":"partial","measure":"subjects","gap":"Synthetic calendar cuts. Actual analysis locks and release times require confirmation."},
+  "DEC-BASELINE": {"scope":"outside","gap":"No reliable within-day dosing and assessment times."},
+  "CON-STUDYDAY": {"scope":"tested","measure":"checked_dates","gap":"Date agreement covers generated records with a known time origin."},
+  "GAP-LABREF": {"scope":"partial","measure":"lab_rows","gap":"Test results can be checked. Reference ranges and laboratory grades remain unavailable."},
+  "GAP-VSUNITS": {"scope":"outside","gap":"No vital signs."},
+  "DEC-STRATA": {"scope":"partial","measure":"missing_platinum","gap":"No IVRS evidence. Planned agent and recorded exposure can differ. GE1 and NE do not establish a more detailed TPS category."},
+  "GAP-DEATH": {"scope":"tested","measure":"corrected_by_dated_death","gap":"Synthetic dated death is available in DS. Actual death ascertainment remains a source question."},
+  "CON-ENDPOINT": {"scope":"tested","measure":"dated_discrepancies","decisions":["DEC.THERAPY","DEC.TIE"],"gap":"The comparator is independent synthetic R QC. No source efficacy summaries are supplied."},
+  "GAP-SENSITIVITY": {"scope":"tested","measure":"missed_assessments","decisions":["DEC.THERAPY","DEC.TIE","DEC.NE"],"gap":"A separate missed-visit file supports gap rules. Reasons for missingness remain unknown."},
+  "GAP-DICTIONARY": {"scope":"outside","gap":"No coding dictionary or version was inferred."},
+  "DEC-SAFETY": {"scope":"partial","measure":"untreated","gap":"Only treated membership and a recorded AE stop are exercised. Safety windows remain open."},
+  "GAP-PRO": {"scope":"outside","gap":"No item-level PRO collection."},
+  "DEC-METADATA": {"scope":"outside","gap":"No submission release, transport or Define-XML qualification."},
+  "DEC-PROVENANCE": {"scope":"partial","gap":"Fixed protocol amendment and upstream specifications. Independent sponsor assessment is pending."},
+  "GAP-EXDOSE": {"scope":"partial","measure":"exposure_rows","gap":"Recorded dose checks exclude relative intensity and unobserved infusion details."},
+  "GAP-RECIST": {"scope":"partial","measure":"responses","gap":"Only simplified confirmed PR and response duration. No lesion-level reconstruction."},
+  "GAP-EXPLORATORY": {"scope":"outside","gap":"No PFS2, exploratory assays or crossover adjustment."}
+}

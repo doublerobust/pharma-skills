@@ -48,6 +48,13 @@ competing censoring conventions on the same records. A separate Python reviewer
 checks the frozen project against R expectations. The R workflow runs without
 Python or yamaa.
 
+## Benchmark R Consortium Pilot 7
+
+The [KN189 integration](stage1/pilot7/guide.md) runs the pinned Pilot 7
+SDTM and ADaM specifications on Stage 1 observations. It compares PFS rules
+against independent R expectations, links review decisions to upstream
+findings and records when each cut first exposes a programming error.
+
 ## Fit and review a longitudinal DAG
 
 Use the [offline learning workflow](stage1/learning/guide.md) to compare protocol,

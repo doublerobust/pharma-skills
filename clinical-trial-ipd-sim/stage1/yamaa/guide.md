@@ -1,5 +1,8 @@
 # From a programming cut to a yamaa project
 
+For an existing R Consortium project, use the [Pilot 7 replay](../pilot7/guide.md).
+The instructions below generate a new project from the Stage 1 rule registry.
+
 Use this adapter for early programming with **synthetic KEYNOTE-189**. It
 runs before annotated eCRFs exist. Treatment assignments are visible. Every
 mapping remains provisional, even after a successful comparison. Keep real
